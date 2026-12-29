@@ -9,10 +9,10 @@
 - `fit9132.html`：FIT9132 Introduction to Database 课程指南。
 - `MAT9004.html`：MAT9004 Math for AI and DS 课程指南。
 - `fit5125.html`：FIT5125 IT Research 课程指南。
-- `fit5047.html`：FIT5047 Fundamentals of Artificial Intelligence 课程指南（含 2026 S2 作业资料索引）。
-- `fit5215.html`：FIT5215 Deep Learning 课程指南（含 2026 S2 官方编程模板索引）。
-- `fit5222.html`：FIT5222 Planning and Automated Reasoning 课程资料页（Flatland 与 Too Many Chefs 作业资料）。
-- `fit9137.html`：FIT9137 Introduction to Computer Architecture and Networks 课程资料页（Assessment 1/3 与提交检查清单）。
+- `fit5047.html`：FIT5047 Fundamentals of Artificial Intelligence 课程指南与课程/作业深度讲解（含 2026 S2 作业资料索引）。
+- `fit5215.html`：FIT5215 Deep Learning 课程指南与课程/作业深度讲解（含 2026 S2 官方编程模板索引）。
+- `fit5222.html`：FIT5222 Planning and Automated Reasoning 课程指南与课程/作业深度讲解（含 Flatland 与 Too Many Chefs 资料）。
+- `fit9137.html`：FIT9137 Introduction to Computer Architecture and Networks 课程指南与课程/作业深度讲解（含 Assessment 1/3 资料与提交检查清单）。
 - `如何申请PhD.html`：PhD 申请准备与风险评估。
 - `如何找实习.html`：实习准备、项目、简历与学习路径建议。
 - `image.png`：项目中使用的图片资源。

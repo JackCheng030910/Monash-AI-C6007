@@ -291,6 +291,408 @@
 </head>
 <body>
     <h1>FIT5047 Foundation of Artificial Intelligence</h1>
+
+<style>
+.dg{--dgb:#2563eb;--dgd:#1e3a8a;--dgs:#f8fafc;--dgt:#0f172a;--dgm:#64748b;line-height:1.8;color:#334155;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;margin:0 0 32px}
+.dg .hero{background:linear-gradient(135deg,#1d4ed8 0%,#3b82f6 55%,#60a5fa 100%);color:#fff;border-radius:14px;padding:34px 30px;margin-bottom:22px;box-shadow:0 12px 28px -10px rgba(37,99,235,.45)}
+.dg .hero .kicker{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85;font-weight:700}
+.dg .hero h2{color:#fff;font-size:1.85rem;margin:8px 0 10px;border:0;padding:0;line-height:1.3}
+.dg .hero p{margin:0;max-width:760px;opacity:.95}
+.dg .hero .chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.dg .hero .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px 12px;font-size:.8rem}
+.dg .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:22px}
+.dg .toc a{display:block;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:11px 14px;text-decoration:none;color:#1e293b;font-size:.9rem;font-weight:600;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.dg .toc a:hover{border-color:#93c5fd;color:#1d4ed8;transform:translateY(-1px)}
+.dg .card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px 30px;margin-bottom:22px;box-shadow:0 8px 22px -10px rgba(15,23,42,.1)}
+.dg .card h2{font-size:1.4rem;color:#0f172a;margin:0 0 8px;padding-bottom:10px;border-bottom:2px solid #eff6ff}
+.dg .card h3{font-size:1.08rem;color:#1e3a8a;margin:24px 0 8px}
+.dg .card h4{font-size:.98rem;color:#0f172a;margin:16px 0 6px}
+.dg .lead{color:#475569;margin:0 0 14px}
+.dg ul,.dg ol{margin:8px 0 16px;padding-left:22px}
+.dg li{margin:5px 0}
+.dg code{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:4px;padding:1px 5px;font-size:.86em;color:#b91c1c;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.dg pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:.82rem;line-height:1.65;margin:10px 0 16px}
+.dg pre code{background:none;border:0;color:inherit;padding:0}
+.dg table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:.88rem;display:block;overflow-x:auto}
+.dg th,.dg td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top}
+.dg th{background:#eff6ff;color:#1e3a8a;font-weight:700;white-space:nowrap}
+.dg tr:nth-child(even) td{background:#f8fafc}
+.dg .note,.dg .warn,.dg .tip,.dg .danger{border-radius:10px;padding:12px 15px;margin:12px 0;font-size:.9rem;border-left:4px solid}
+.dg .note{background:#eff6ff;border-color:#3b82f6}
+.dg .warn{background:#fffbeb;border-color:#f59e0b}
+.dg .tip{background:#ecfdf5;border-color:#10b981}
+.dg .danger{background:#fef2f2;border-color:#ef4444}
+.dg .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.74rem;font-weight:700;margin-right:4px;white-space:nowrap}
+.dg .tag.b{background:#dbeafe;color:#1d4ed8}.dg .tag.g{background:#dcfce7;color:#15803d}.dg .tag.o{background:#ffedd5;color:#c2410c}.dg .tag.r{background:#fee2e2;color:#b91c1c}.dg .tag.p{background:#ede9fe;color:#6d28d9}
+.dg .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0 16px}
+.dg .mini{border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;background:#f8fafc}
+.dg .mini h4{margin:0 0 4px;color:#1e3a8a}
+.dg .mini p{margin:0;font-size:.88rem;color:#475569}
+.dg .steps{counter-reset:st;list-style:none;padding-left:0;margin:12px 0 18px}
+.dg .steps li{counter-increment:st;position:relative;padding:10px 12px 10px 46px;margin:8px 0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px}
+.dg .steps li::before{content:counter(st);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;background:#2563eb;color:#fff;font-weight:700;font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.dg .formula{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:10px 14px;margin:10px 0;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.86rem;overflow-x:auto}
+.dg .foot{text-align:center;margin:6px 0 2px;color:#64748b;font-size:.82rem}
+@media(max-width:640px){.dg .hero{padding:24px 20px}.dg .card{padding:20px 18px}.dg .hero h2{font-size:1.5rem}}
+</style>
+
+<section class="dg" id="deep-guide">
+  <div class="hero">
+    <div class="kicker">FIT5047 · Semester 2 2026</div>
+    <h2>FIT5047 课程与作业深度讲解</h2>
+    <p>从搜索、知识表示与推理、不确定性到机器学习，一门课串起 AI 的“古典主干”。本页把每周知识点、Assessment 1–4 的评分结构与具体做法整理成可执行清单。</p>
+    <div class="chips">
+      <span class="chip">AI 基础核心课</span>
+      <span class="chip">Search · KRR · Bayesian · ML</span>
+      <span class="chip">Weka 实验 + 自动评测</span>
+    </div>
+  </div>
+
+  <div class="toc">
+    <a href="#dg-course">一、课程全局地图</a>
+    <a href="#dg-assessment">二、评估结构与分值</a>
+    <a href="#dg-search">三、搜索与博弈论</a>
+    <a href="#dg-a1">四、Assignment 1 讲解</a>
+    <a href="#dg-a1how">五、Pac-Man 具体做法</a>
+    <a href="#dg-a3">六、Assignment 3 讲解</a>
+    <a href="#dg-a3how">七、贝叶斯网络做法</a>
+    <a href="#dg-a4">八、Assessment 4 讲解</a>
+    <a href="#dg-a4how">九、Weka 实验做法</a>
+    <a href="#dg-krr">十、Advanced KRR 讲解</a>
+  </div>
+
+  <div class="card" id="dg-course">
+    <h2>一、课程全局地图</h2>
+    <p class="lead">FIT5047 的主线是“如何让机器表示问题、搜索答案、表示知识并处理不确定性”。考试与作业都围绕四个模块展开：</p>
+    <div class="grid">
+      <div class="mini"><h4>1. Search 搜索</h4><p>状态空间、BFS/DFS/UCS/IDS、A*、IDA*、局部搜索、minimax 与 alpha-beta、CSP。核心是“形式化问题 + 选对算法 + 证明启发式性质”。</p></div>
+      <div class="mini"><h4>2. KRR 知识表示</h4><p>命题逻辑、蕴涵消去、CNF、Horn 子句、前向/后向推理、一阶逻辑、合一、Skolem 化、归结反驳。核心是“机械地按规则推导”。</p></div>
+      <div class="mini"><h4>3. Uncertainty 不确定性</h4><p>贝叶斯网络结构、条件独立、CPT、EM 参数学习、精确/近似推理、决策网络与期望效用。核心是“用概率而不是硬规则”。</p></div>
+      <div class="mini"><h4>4. Machine Learning</h4><p>决策树 J48、朴素贝叶斯、k-NN、回归、熵/信息增益/增益率、混淆矩阵、交叉验证、时间序列切分。核心是“会跑 Weka 也要会手算”。</p></div>
+    </div>
+    <div class="note"><strong>学习顺序建议：</strong>先把第 1 部分的搜索模板写熟（后面的 CSP/博弈也能复用）；KRR 必须练到能独立写出 CNF 与归结；BN 作业要早动手，因为 Netica/模板环境与隐藏测试会占掉大量时间；Weka 部分则要留时间做手算与解释。</div>
+  </div>
+
+  <div class="card" id="dg-assessment">
+    <h2>二、2026 S2 评估结构与分值</h2>
+    <table>
+      <thead><tr><th>评估项</th><th>权重 / 分值</th><th>关键时间与形式</th></tr></thead>
+      <tbody>
+        <tr><td>Weekly Quiz ×6</td><td>共 24%</td><td>每周在线测验，覆盖当周概念与短计算；以 Moodle 为准。</td></tr>
+        <tr><td>Assignment 1 — Pac-Man Search</td><td>25%（100 分：计算 55 + 报告 45）</td><td>2026-08-28 23:55；代码推到 contest GitHub，报告上传 Moodle；4–6 页报告。</td></tr>
+        <tr><td>Assignment 3 — Bayesian Networks</td><td>100 分项目，权重以 Moodle 为准</td><td>包含 5 个阶段 + 数据准备 + Python-Netica 管线；提交 .dne、Python 模板、报告等。</td></tr>
+        <tr><td>Assessment 4 — ML Lab</td><td>17%（100 分：Q1 52 / Q2 36 / Q3 12）</td><td>提交 <code>MLlab-Assignment4-StudentID.zip</code>；Week 12 lab 进行 interview。</td></tr>
+        <tr><td>Demonstrations ×3</td><td>共 51%</td><td>课堂/实验演示评估，具体安排与 A3/A4 的关系以 Moodle 为准。</td></tr>
+        <tr><td>Advanced KRR Assignment</td><td>100 分卷面作业</td><td>命题逻辑 25 + 前向/后向推理 35 + 一阶归结 40；截止时间看 Moodle。</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><strong>以官方为准：</strong>所有截止时间、比例、迟交规则（A1 为每天 5%，超过 7 天记 0）与提交格式请以 Moodle 与教学团队最新通知为准。表内数据来自 2026 S2 已归档作业文件，可能被临时调整。</div>
+  </div>
+
+  <div class="card" id="dg-search">
+    <h2>三、搜索与博弈论速通</h2>
+    <h3>1. 问题形式化五件套</h3>
+    <ul>
+      <li><strong>状态 State：</strong>决定未来所需的最小信息；例如 Pac-Man 的 <code>(x, y)</code>、剩余豆子集合、是否有鬼。</li>
+      <li><strong>初始状态与目标测试：</strong>目标要可判定，例如“豆子全部吃完”。</li>
+      <li><strong>动作与转移模型：</strong>合法动作、代价（Pac-Man 每步代价 1）、状态转移结果。</li>
+      <li><strong>路径代价：</strong>解的优劣标准；树搜索与图搜索的区别在于是否记录已访问状态。</li>
+      <li><strong>启发式：</strong><code>h(n)</code> 估计从 n 到目标的剩余代价。A* 要求 <em>admissible</em>（不高估）才能保证最优；若还满足 <em>consistent</em>，则图搜索无需重复扩展。</li>
+    </ul>
+    <h3>2. 搜索算法对比</h3>
+    <table>
+      <thead><tr><th>算法</th><th>策略</th><th>时间 / 空间</th><th>完备性 / 最优性</th></tr></thead>
+      <tbody>
+        <tr><td>BFS</td><td>FIFO 队列</td><td>O(b<sup>d</sup>) / O(b<sup>d</sup>)</td><td>单位代价下完备且最优</td></tr>
+        <tr><td>UCS</td><td>按 g(n) 优先</td><td>O(b<sup>1+⌊C*/ε⌋</sup>)</td><td>正代价完备且最优</td></tr>
+        <tr><td>DFS</td><td>LIFO</td><td>O(b<sup>m</sup>) / O(bm)</td><td>可能不完备；非最优</td></tr>
+        <tr><td>IDS</td><td>逐层限制深度 DFS</td><td>O(b<sup>d</sup>) / O(bd)</td><td>单位代价下完备且最优，省内存</td></tr>
+        <tr><td>Greedy Best-First</td><td>按 h(n) 优先</td><td>最坏指数</td><td>不完备、非最优；快但贪心</td></tr>
+        <tr><td>A*</td><td>按 f(n)=g(n)+h(n)</td><td>与启发式质量相关</td><td>h 可采纳时最优；h 一致时高效图搜索</td></tr>
+        <tr><td>IDA*</td><td>逐次增加 f 阈值的 DFS</td><td>重复但省内存</td><td>可采纳 h 下最优，适合内存受限</td></tr>
+      </tbody>
+    </table>
+    <h3>3. 博弈搜索</h3>
+    <p>Minimax 中 Max（Pac-Man）选择让效用最大的动作，Min（鬼）选择让 Max 效用最小的动作。Alpha-beta 剪枝在不影响根节点结果的前提下跳过不可能更好的分支：alpha 是 Max 已有下界，beta 是 Min 已有上界，当 <code>alpha ≥ beta</code> 时剪枝。剪枝效率高度依赖<strong>动作排序</strong>；迭代加深、置换表、<strong>评估函数</strong>（分数 + 吃豆距离 − 鬼的危险度）是提升实战表现的关键。</p>
+    <h3>4. CSP</h3>
+    <p>把状态写成“变量 = 值”，用约束剪枝：MRV（先选合法值最少的变量）、LCV（先试限制邻居最少的取值）、AC-3（弧一致性传播）。CSP 在考试里常考回溯搜索的剪枝顺序与约束图。</p>
+  </div>
+
+  <div class="card" id="dg-a1">
+    <h2>四、Assignment 1 — Pac-Man Search（100 分）</h2>
+    <p class="lead">截止 2026-08-28 23:55，占 25%。计算分 55 分来自自动评测，报告 45 分（4–6 页）。四个问题都由评测服务器用隐藏地图跑，<strong>超时即该实例 0 分，失败无部分分</strong>。</p>
+    <table>
+      <thead><tr><th>题号</th><th>问题</th><th>计算分值</th><th>评测实例 / 限制</th><th>评分方式</th></tr></thead>
+      <tbody>
+        <tr><td>Q1(a)</td><td>单豆子寻路：定义 problem，实现 A*（Manhattan 启发式）</td><td>1 分</td><td>4 实例，每次 1 秒</td><td>成功吃豆得 C/C*，范围 (0,1]</td></tr>
+        <tr><td>Q1(b)</td><td>多豆子，自选一颗吃掉；最小化节点扩展数</td><td>3 分</td><td>6 实例，每次 5 秒</td><td>min(E*/E, 1)，每实例 0.5 分</td></tr>
+        <tr><td>Q1(c)</td><td>吃掉全部豆子，路径尽量短</td><td>10 分</td><td>12 实例，每次 10 秒</td><td>相对近似最优 tour 的分数，满分为 1</td></tr>
+        <tr><td>Q2</td><td>带 3–4 只鬼的真实 Pac-Man，实现 alpha-beta 的 <code>Q2_Agent.getAction</code></td><td>41 分</td><td>20 实例，每次 30 秒</td><td>GUI 分数 / 基线算法分数，封顶 1</td></tr>
+        <tr><td>Report</td><td>4–6 页：思路、尝试、成功/失败、实验分析</td><td>45 分</td><td>Moodle 上传</td><td>描述与分析、伪代码、相关工作、理论分析</td></tr>
+      </tbody>
+    </table>
+    <div class="danger"><strong>硬性规则：</strong>只修改题目要求修改的文件；提交通过 contest 网站推送 GitHub 自动评测；可无限次提交，取每题最高分。报告中的想法必须自己写，引用外部代码需在报告中说明来源与改动。迟交每天 5%，超过 7 天为 0。</div>
+  </div>
+
+  <div class="card" id="dg-a1how">
+    <h2>五、Pac-Man 具体怎么做</h2>
+    <h3>Step 0：环境与提交链路</h3>
+    <ol class="steps">
+      <li>按 Installation Guide 安装 Python 依赖并跑通示例命令：<code>python pacman.py -l layouts/q1a_tinyMaze.lay -p SearchAgent -a fn=q1a_solver,prob=q1a_problem --timeout=1</code>。</li>
+      <li>用 <code>evaluator.py</code> 生成 logs 并检查执行是否正确；确认没有改动禁改文件。</li>
+      <li>在 FIT5047 contest 网站用 Monash 邮箱注册，接受 GitHub 仓库邀请，把改动 push 到该仓库后点 Submit。</li>
+      <li>报告单独上传 Moodle；提交前确认代码、报告、引用都齐全。</li>
+    </ol>
+    <h3>Q1(a)：单豆 A*</h3>
+    <ul>
+      <li><strong>状态：</strong>Pac-Man 位置即可（单颗豆子、无鬼）。<strong>目标：</strong>位置等于豆子坐标。</li>
+      <li><strong>启发式：</strong>Manhattan 距离 <code>|x-gx| + |y-gy|</code>。在无墙网格上可采纳且一致，因此 A* 最优。</li>
+      <li><strong>实现：</strong>优先队列存 <code>(f, g, state, path)</code>；维护 <code>best_g</code> 字典避免重复展开；弹到目标时按原路径返回动作列表。动作顺序固定（如 Up/Down/Left/Right）保证可复现。</li>
+    </ul>
+    <pre><code>def a_star(problem):
+    start = problem.getStartState()
+    frontier = [(0, 0, start, [])]  # f, g, state, path
+    best_g = {start: 0}
+    while frontier:
+        f, g, state, path = heappop(frontier)
+        if problem.isGoalState(state):
+            return path
+        if g &gt; best_g.get(state, 10**18):
+            continue
+        for nxt, action, step_cost in problem.getSuccessors(state):
+            ng = g + step_cost
+            if ng &lt; best_g.get(nxt, 10**18):
+                best_g[nxt] = ng
+                heappush(frontier, (ng + problem.heuristic(nxt), ng, nxt, path + [action]))
+    return []</code></pre>
+    <div class="tip"><strong>得分要点：</strong>四个实例只看最短路径与是否超时。Manhattan 直接可用，不需要复杂优化；但要处理不可达状态、初始位置即目标等边界。</div>
+    <h3>Q1(b)：多豆子、少扩展</h3>
+    <ul>
+      <li><strong>先选目标豆：</strong>用 BFS 从 Pac-Man 位置求所有可达豆子的最短距离，选最近的可达豆；不可达豆不能选，否则必失败。</li>
+      <li><strong>启发式：</strong>Manhattan 距离可能因墙而不准，会多扩展节点；更好的选择是用 BFS 距离作为 <code>h</code>（精确且一致），或者先预计算选定豆子的 BFS 距离表。</li>
+      <li><strong>减少扩展：</strong>把“状态”压缩为位置（因为你已选定唯一目标豆）；A* 用闭集/最优 g 剪枝；路径生成要避免在堆中存大列表。</li>
+      <li><strong>评分：</strong><code>min(E*/E, 1)</code>，扩展次数越小越好；成功吃豆是得分的必要条件。</li>
+    </ul>
+    <h3>Q1(c)：吃光全部豆子</h3>
+    <p>这是“路径规划 + 旅行商（TSP）味道”的问题：状态需要包含“剩余豆子集合”，10 秒限制内要对 12 张图都给出接近最优的路线。</p>
+    <ul>
+      <li><strong>预计算：</strong>对所有豆子（以及起点）之间的最短距离做 BFS，得到距离矩阵。</li>
+      <li><strong>构造路线：</strong>最近邻（每次去最近的剩余豆子）快速给出可行解，再用 2-opt 交换改进；也可用最小生成树上界做 A* 启发式，或在豆子数量较少时用状态压缩 DP（Held-Karp）。</li>
+      <li><strong>启发式搜索：</strong><code>f = g + MST(当前点+未访问豆子)</code>，MST 是可采纳的下界；但状态空间随豆子数指数增长，需要限制节点预算/时间，并保留当前最好可行解。</li>
+      <li><strong>分数：</strong>吃完全部豆子才结算；清盘奖励只算 150（总分扣除 350 后与基准比较），所以“路线长度”比“多走几步去吃奖励”更重要。</li>
+    </ul>
+    <div class="warn"><strong>时间管理：</strong>每个实例 10 秒超时直接 0 分。搜索循环要设置 deadline（例如运行时间到 8.5 秒就停止并输出已找到的最好路线），不要靠运气卡时限。</div>
+    <h3>Q2：带鬼的 alpha-beta</h3>
+    <ul>
+      <li><strong>状态：</strong>Pac-Man 位置、鬼的位置、剩余豆子、分数/步数；为了性能可以只保留有限深度内相关的豆子和鬼。</li>
+      <li><strong>搜索：</strong>Max 层选 Pac-Man 4/5 个动作，Min 层把每只鬼视为一个独立的 min 节点（或建模为依次选择动作的联合 min）；深度 2–4 层配合迭代加深。</li>
+      <li><strong>评估函数（最关键）：</strong>当前分数 + 剩余豆子的最近距离/密度收益 − 鬼的距离危险度（距离 ≤1 或 2 时重罚）− 被困/无路可走惩罚。加入“吃豆后距离最近鬼的安全距离”能显著减少送命。</li>
+      <li><strong>工程优化：</strong>用 BFS 求到最近豆子/鬼的最短距离并缓存；Alpha-beta 动作排序（先评估有豆/远离鬼的方向）；置换表（Zobrist 或状态元组哈希）；避免每步复制完整状态。</li>
+      <li><strong>评分：</strong>20 个实例各 30 秒；分数与基线算法比值封顶 1。不要只追求单局最高分，要保证困难地图也能稳定超过基线。</li>
+    </ul>
+    <h3>报告（45 分）怎么写</h3>
+    <ol class="steps">
+      <li><strong>问题与设计：</strong>每个问题写出状态、动作、目标、启发式及其可采纳/一致性分析。</li>
+      <li><strong>算法伪代码：</strong>给出 A*、Q1b 目标选择、Q1c 路线算法、alpha-beta 的伪代码。</li>
+      <li><strong>实验：</strong>报告节点扩展数、运行时间、不同启发式/动作排序/搜索深度的对比表；不要只贴截图。</li>
+      <li><strong>失败与局限：</strong>说明哪些想法没效果、为什么（例如 Manhattan 在迷宫中的高估/低估、alpha-beta 的 horizon effect）。</li>
+      <li><strong>相关工作与引用：</strong>引用课程材料、教材或论文，并说明你做了哪些修改。</li>
+    </ol>
+  </div>
+
+  <div class="card" id="dg-a3">
+    <h2>六、Assignment 3 — The Signal in the Noise（100 分）</h2>
+    <p class="lead">背景：疫苗安全监测团队要判断“某个疫苗—某类不良事件（AESI）组合是否构成值得调查的安全信号”。你要构建、训练、调优并比较多个贝叶斯网络，最后扩展成决策网络。</p>
+    <table>
+      <thead><tr><th>部分</th><th>分值</th><th>你要交付/回答什么</th></tr></thead>
+      <tbody>
+        <tr><td>Section 5 数据理解与准备</td><td>10</td><td>变量筛选、剔除理由、冗余识别、疫苗/诊断编码转换、时间间隔变量、探索性分析。</td></tr>
+        <tr><td>Section 6 Python-Netica 管线</td><td>20</td><td>补全模板中的预处理、EM 参数学习、推理、模拟退火占位代码；命名/JSON/不破坏命令行为另占 3 分。</td></tr>
+        <tr><td>Stage 1 nBN（朴素贝叶斯网络）</td><td>10</td><td>结构 (a) → 初始 CPT (b) → Dataset A 学习 (c) → SA 调优 (d) → 推理 (e) → 测试 (f)。</td></tr>
+        <tr><td>Stage 2 cBN1（因果网络 1）</td><td>20</td><td>自己设计因果 DAG，每条重要边解释“为什么直接影响”；处理数据里没有的变量。</td></tr>
+        <tr><td>Stage 3 eBN（专家网络）</td><td>10</td><td>检查给定 eBN（13 个节点）与 cBN1 的节点/边/状态差异，训练与调优，推理与测试。</td></tr>
+        <tr><td>Stage 4 cBN2（修订因果网络）</td><td>20</td><td>基于 eBN 发现修订 cBN1；用 model-change 表记录每一处改动与理由，再训练/调优/推理/测试。</td></tr>
+        <tr><td>Stage 5 Decision Network</td><td>10</td><td>扩展为影响图：<code>Decision</code>（Monitor / Investigate / Ban）+ <code>U</code> 效用节点，做期望效用分析。</td></tr>
+      </tbody>
+    </table>
+    <h3>数据与规则要点</h3>
+    <ul>
+      <li><strong>Dataset A：</strong>5,000 条合成临床记录；含 Id、日期、人口学、疫苗类型/品牌/剂次、诊断代码、慢性病等。包含冗余、缺失、高基数、不同粒度以及不适合直接入模的字段。</li>
+      <li><strong>Dataset B：</strong>120 条专家调查结果，列为 <code>AESI, Age_Band, Gender, Outcome</code>；Outcome ∈ {Investigate, Monitor, No alert}。用于模拟退火和最终评估。</li>
+      <li><strong>节点命名：</strong>信号/警报节点必须<strong>精确</strong>叫 <code>Signal</code>；任何来自数据列的节点名必须与列名完全一致；否则自动评分会失分。</li>
+      <li><strong>泛化：</strong>程序会被隐藏数据集、隐藏 <code>.dne</code>、隐藏 JSON 映射、隐藏证据文件和隐藏 vaccine-AESI 组合测试；禁止硬编码列名、状态、路径或组合。</li>
+      <li><strong>命令行接口：</strong>保留 <code>-net</code>、<code>-mapping-json</code>、<code>-target-category</code>、<code>-processed-cas</code>、<code>-trained-net</code>、<code>-tuned-net</code>、<code>-case-file</code>、<code>-eval-cas</code>、<code>-run</code> 等参数行为不变。</li>
+    </ul>
+    <div class="warn"><strong>不要抄 eBN：</strong>题目明确说 eBN 由专家提供但要批判性检查，cBN2 不能直接复制 eBN；评分更看重你的推理与改动记录，而不是图长得像标准答案。</div>
+    <h3>每个阶段都要完成的 (a)–(f)</h3>
+    <table>
+      <thead><tr><th>子任务</th><th>输出</th><th>自检</th></tr></thead>
+      <tbody>
+        <tr><td>(a) Build Structure</td><td>节点、状态、边；Signal 的定义</td><td>DAG 无环；时间方向合理（疫苗 → 诊断 → 信号）；状态互斥且完备</td></tr>
+        <tr><td>(b) Initial Parameters</td><td>基于直觉/常识/文献的先验 CPT</td><td>每行概率和为 1；合理说明依据</td></tr>
+        <tr><td>(c) Train from Data</td><td>用 Dataset A + EM 学习参数</td><td>结构固定；缺失值处理说明；保存 Trained BN</td></tr>
+        <tr><td>(d) Fine-tune with SA</td><td>用 Dataset B 优化 CPT 与信号阈值</td><td>每个候选 CPT 仍是合法条件概率表；保存 Tuned BN</td></tr>
+        <tr><td>(e) Inference</td><td>Section 12 的 8 个推理案例</td><td>只输入模型中存在的证据节点；缺失变量不要硬填；报告后验概率</td></tr>
+        <tr><td>(f) Testing</td><td>在验证/专家数据上报告 error rate 与 log score</td><td>明确阈值如何把后验变成 Signal 判定；说明样本量限制</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" id="dg-a3how">
+    <h2>七、贝叶斯网络作业具体怎么做</h2>
+    <h3>Step 1：先读模板与数据字典</h3>
+    <ul>
+      <li>解压 Support Files，确认 Python-Netica wrapper 的运行方式与占位符位置；不要重写 wrapper、CLI 或文件格式。</li>
+      <li>检查 Dataset A 的每个列：类型、缺失率、基数、与目标的关系；把 ID、日期、原始诊断代码等“标识符/高基数”变量与可解释风险因素分开。</li>
+      <li>明确 <code>target-category</code> 对应的疫苗与 AESI 是如何编码的；在 JSON 映射中定义如何把原始值映射到节点状态（如 target/other、within-window/outside-window）。</li>
+    </ul>
+    <h3>Step 2：Section 5 的证据准备写法</h3>
+    <ol class="steps">
+      <li><strong>保留：</strong>年龄组、性别、慢性病、疫苗类型/品牌、剂次、诊断是否为 AESI、接种—诊断时间间隔、基础风险代理变量等。</li>
+      <li><strong>排除：</strong>Id、原始日期、邮编等高基数标识符（除非先做合理分箱）；解释为什么直接入模会造成数据泄漏或稀疏 CPT。</li>
+      <li><strong>冗余：</strong>例如 Age 与 Age_Band、Birth_Year 与 Age、Vax_Date 与 Vax_Month 等只保留粒度合适的一个；避免同一信息的重复节点扭曲独立性。</li>
+      <li><strong>转换：</strong>疫苗品牌 → <code>Vaccine</code>（target / alternative）；诊断代码 → <code>AESI</code>（target AESI / non-target / other）；时间差 → <code>Timing</code>（risk window / outside / unknown）。</li>
+      <li><strong>防泄漏：</strong>不要用诊断后的信息预测 Signal；不要用 Outcome 作为 Dataset A 的特征。</li>
+      <li><strong>探索：</strong>给出目标 vaccine-AESI 对的频数、粗略信号比例、时间分布、年龄/慢性病分层，作为后续结构动机。</li>
+    </ol>
+    <h3>Step 3：Stage 1 nBN</h3>
+    <p>按题给因素建模：<code>AESI</code>、<code>Vaccine</code>、<code>ConVaccine</code>、<code>baseRate</code>、<code>AESIRate</code>，可加 <code>Signal</code>。朴素贝叶斯假设“在目标/Signal 条件下证据变量相互独立”，要明确写出这个假设，并讨论年龄、慢性病、疫苗选择之间显然不独立，因此它只是 baseline。</p>
+    <ul>
+      <li>先手写初始 CPT；再用 Dataset A 做 EM 学习；注意 EM 对缺失值的处理和收敛。</li>
+      <li>SA 调参目标：用 Dataset B 的 Outcome 构造监督信号，同时优化阈值，使 error rate/log score 改善；记录接受准则、温度、迭代次数。</li>
+    </ul>
+    <h3>Step 4：Stage 2 cBN1</h3>
+    <ul>
+      <li>画出你认为真实的因果 DAG：人口学（年龄、性别）→ 慢性病/基础风险；疫苗类型/品牌/剂次 → 免疫反应与 AESI；<code>Timing</code> 直接连接 AESI/信号；<code>Signal</code> 是 AESI 与背景率等的函数。</li>
+      <li>每条重要边写一句因果理由（直接、先于结果、机制上合理）。避免“为了让模型好看”而加边。</li>
+      <li><strong>数据里没有的变量</strong>（生活方式、并用药物、同期接种等）：明确选择保留先验 CPT、用代理变量估计，还是从模型中删去，并说明限制。</li>
+      <li>保持结构固定，只学 CPT；再用 Dataset B 做 SA。</li>
+    </ul>
+    <h3>Step 5：Stage 3 eBN 审查</h3>
+    <ul>
+      <li>打开给定 eBN，列出 13 个节点（含 <code>Effect_State</code>、<code>Demographic_Risk</code>、<code>Baseline_Risk</code>、<code>Signal</code>）与状态。</li>
+      <li>做一张对比表：eBN 有而 cBN1 没有的节点/边，cBN1 有而 eBN 没有的；每条差异问“是否必要？遗漏了什么？删掉会不会引入不现实的独立假设？”</li>
+      <li>检查状态粒度与 Dataset A 是否匹配（例如年龄段边界、诊断分类）；如果不匹配，明确写出你的映射决策。</li>
+      <li>看 CPT：是否有 0/1 极端概率、样例数是否太少、哪些概率不确定；再训练、SA、推理、测试。</li>
+    </ul>
+    <h3>Step 6：Stage 4 cBN2</h3>
+    <ul>
+      <li>基于 eBN 审查构建 cBN2；每个改动填入 model-change 表：增加/删除节点、边方向、状态合并/拆分、离散化、CPT 初值、保留 cBN1 的决定与理由。</li>
+      <li>不要直接复制 eBN；说明“我为何接受/拒绝某条专家边”。</li>
+      <li>对修改后的结构重新给初始参数 → Dataset A 学习 → Dataset B SA → 推理 → 测试。</li>
+    </ul>
+    <h3>Step 7：Stage 5 决策网络</h3>
+    <ul>
+      <li>选择你最认可的 BN（通常是 cBN2）扩展：加决策节点 <code>Decision</code>，状态固定为 <code>Monitor</code>、<code>Investigate</code>、<code>Ban</code>；加效用节点 <code>U</code>。</li>
+      <li>设计效用表时考虑：漏报真实信号的损失、误报导致不必要调查/限制的成本、调查成本、事件严重度、基础风险、不确定性。没有唯一正确表，但必须“逻辑自洽”。</li>
+      <li>对题给 4 个案例分别输入证据，列出每个决策的期望效用并选最大者，解释为什么慢性病、时间窗、缺失特征会改变决策。</li>
+      <li>常见错误：决策节点与效用节点的父子关系接错；只比较效用不展示计算；证据输入了模型中不存在的节点。</li>
+    </ul>
+    <h3>Step 8：Section 12 的 8 个推理案例</h3>
+    <table>
+      <thead><tr><th>#</th><th>证据</th><th>查询</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>target 疫苗 + 非 target 诊断</td><td>P(Signal)</td></tr>
+        <tr><td>2</td><td>alternative 疫苗 + target AESI</td><td>最可能的疫苗状态与后验</td></tr>
+        <tr><td>3</td><td>target 疫苗 + target AESI，慢性病缺失</td><td>慢性病类别后验</td></tr>
+        <tr><td>4</td><td>慢性病 + target AESI，疫苗品牌未知</td><td>最可能疫苗品牌/类型与后验</td></tr>
+        <tr><td>5</td><td>target 疫苗 + target AESI，慢性病信息不可用</td><td>慢性病组后验</td></tr>
+        <tr><td>6</td><td>target 疫苗 + target AESI + 风险窗外</td><td>P(Signal)，并与风险窗内对比</td></tr>
+        <tr><td>7</td><td>慢性病 + target 疫苗 + 非 target 诊断</td><td>P(Signal)</td></tr>
+        <tr><td>8</td><td>无慢性病 + alternative 疫苗 + target AESI</td><td>最可能的解释状态/父因素与后验</td></tr>
+      </tbody>
+    </table>
+    <div class="tip"><strong>提交自检：</strong>每个阶段是否都有 Trained 与 Tuned 两个版本的 .dne？Signal 拼写是否完全一致？所有映射 JSON 是否可被模板直接读取？推理是否只输入有效证据？报告是否回答了 error rate 与 log score？</div>
+  </div>
+
+  <div class="card" id="dg-a4">
+    <h2>八、Assessment 4 — Machine Learning Laboratory（17%，100 分）</h2>
+    <p class="lead">这是一份“用 Weka 做实验 + 手算推导 + 结果解释”的作业。Q1 乳腺癌分类 52 分、Q2 术后患者 36 分、Q3 ABS 经济回归 12 分；提交 ZIP <code>MLlab-Assignment4-StudentID.zip</code>，并在 Week 12 lab 参加 interview。</p>
+    <table>
+      <thead><tr><th>题号</th><th>内容</th><th>分值</th><th>核心考点</th></tr></thead>
+      <tbody>
+        <tr><td>Q1</td><td>breast-cancer-wisconsin.arff</td><td>52</td><td>Visualize 探索、J48（≥2 个 minNumObj）、Naïve Bayes、IBk（≥3 个 K）、10 折 CV、根节点熵/信息增益/增益率手算、单实例追踪、混淆矩阵、模型比较</td></tr>
+        <tr><td>Q2</td><td>postoperative-patient-data_simplified.arff</td><td>36</td><td>标称 vs 序数编码、生成新 ARFF、两种表示下 kNN 比较、J48/NB、IBk（K=1/5 × 等权/1/d 加权，开启数值归一化）</td></tr>
+        <tr><td>Q3</td><td>ABS 经济数据回归</td><td>12</td><td>时间顺序切分（1986–2000 训练，2001–2006 测试）、逐年预测、10 折 CV 对比、去掉 Year 后重跑、模型选择与 MAE/RMSE</td></tr>
+      </tbody>
+    </table>
+    <div class="warn"><strong>格式：</strong>所有手算需展示过程；WEKA 结果需写清设置（分类器、参数、折数、归一化等）；比较模型时必须引用你得到的具体数字，而不是只讲理论。</div>
+  </div>
+
+  <div class="card" id="dg-a4how">
+    <h2>九、Weka 实验具体怎么做</h2>
+    <h3>Q1：乳腺癌分类（52 分）</h3>
+    <ol class="steps">
+      <li><strong>探索：</strong>Weka → Preprocess 载入 ARFF；Visualize 选两三个属性看类别分离（例如 Clump Thickness、Uniformity of Cell Size/Shape、Bare Nuclei）。说明哪些属性把 benign/malignant 分开，以及类别是否均衡。</li>
+      <li><strong>J48：</strong>Classify → Trees → J48，Test options 选 10-fold CV；先默认 minNumObj=2，再试至少另一个值（如 5 或 10）；保存树文本与混淆矩阵。</li>
+      <li><strong>追踪实例：</strong>按题目给定的 9 个属性值从根节点一路走到叶子，写出每层判断与最终预测。</li>
+      <li><strong>根节点手算：</strong>报告根分裂条件与阈值；统计左右两侧 benign/malignant 数量；按
+        <div class="formula">H(S) = − Σ<sub>c</sub> p(c) log<sub>2</sub> p(c)<br>IG = H(S) − Σ<sub>v</sub> (|S<sub>v</sub>|/|S|) H(S<sub>v</sub>)<br>SplitInfo = − Σ<sub>v</sub> (|S<sub>v</sub>|/|S|) log<sub>2</sub>(|S<sub>v</sub>|/|S|)<br>GainRatio = IG / SplitInfo</div>
+        计算熵、加权熵、信息增益；再选一个未成为根的属性，给出一个阈值并同样计算 IG 与 Gain Ratio。</li>
+      <li><strong>比较：</strong>解释 IG 与 Gain Ratio 的排序差异，以及 J48 为什么可能偏好/回避多值属性。</li>
+      <li><strong>Naïve Bayes：</strong>从 Weka 输出的条件概率表取数，写出似然乘积、归一化得到 P(benign|x)、P(malignant|x)；指出哪两个属性最可能违反独立性假设。</li>
+      <li><strong>IBk：</strong>用原始 9 维欧氏距离找 5 个最近邻，展示最近 3 个的完整距离计算，并给出 k=3 的多数投票。再比较 k=1/3/5 的预测变化。</li>
+      <li><strong>模型比较表：</strong>列为 J48（注明 minNumObj）、Naïve Bayes、IBk（注明 K、是否距离加权）；行为 accuracy、precision、recall、F-score，并解释最优模型及原因。</li>
+    </ol>
+    <div class="note"><strong>混淆矩阵读法：</strong>Weka 的矩阵行是真实类、列是预测类（以 Weka 输出行列标签为准）。先确定正类（malignant），再写 TP/FP/FN/TN 与 precision/recall 公式，避免把行列写反。</div>
+    <h3>Q2：术后患者数据（36 分）</h3>
+    <ol class="steps">
+      <li><strong>表示分析：</strong>查看 ARFF 头，确认 7 个预测属性在 Weka 中都是 nominal；说明它们语义上有顺序（low &lt; mid &lt; high；stable &lt; mod-stable &lt; unstable），但 ARFF 没有存成 numeric。</li>
+      <li><strong>序数编码：</strong>为每个属性设计 0/1/2 映射，说明等距假设的局限（low→mid 与 mid→high 的“距离”未必相等）；生成第二个 ARFF，<strong>保持 class 为 nominal</strong>，一并放进 ZIP。</li>
+      <li><strong>距离对比：</strong>对题目给定患者，分别在原始标称表示与序数表示下算最近邻距离，解释表示方式如何改变“最近”的邻居。</li>
+      <li><strong>J48：</strong>试至少两个 minNumObj，比较树大小/深度/准确率，说明哪个更过拟合及证据。</li>
+      <li><strong>Naïve Bayes：</strong>解释 Weka 概率分布（含 Laplace/平滑修正）的含义，用 BP-STBL 举例；手算该患者的后验概率与预测。</li>
+      <li><strong>IBk 网格：</strong>两个表示 × K∈{1,5} × {无加权, 1/d 加权}，保持数值距离归一化开启；填 accuracy/precision/recall/F-score 表；比较表示变化对性能的影响。</li>
+      <li><strong>总结：</strong>在最佳 J48、NB、最佳 IBk 之间列表并选择模型/表示组合；结论要引用数字。</li>
+    </ol>
+    <h3>Q3：ABS 经济回归（12 分）</h3>
+    <ol class="steps">
+      <li>按年份切分：训练 1986–2000、测试 2001–2006，保存两个 ARFF 一并提交。</li>
+      <li>在训练集拟合 LinearRegression，对 2001–2006 逐年预测并列出真实值、预测值、误差。</li>
+      <li>在完整 1986–2006 数据上用 10-fold CV 跑 LinearRegression，比较 CV 的 MAE/RMSE 与时间切分的测试 MAE/RMSE，解释为何 CV 往往过于乐观（时间自相关/泄漏）。</li>
+      <li>从训练与测试中删除 Year 属性后重跑，比较预测变化，讨论模型是否真的学到了经济关系。</li>
+      <li>选择更有依据的模型，给出最后一年预测与理由。</li>
+    </ol>
+    <h3>提交前检查</h3>
+    <ul>
+      <li>ZIP 命名正确；包含编码后的 ARFF、切分后的训练/测试 ARFF 以及所有答案。</li>
+      <li>每道 WEKA 题写清：分类器、参数、测试方式（10-fold CV / 训练集测试）、是否归一化。</li>
+      <li>手算保留公式、代入过程与数值；不要只给最终答案。</li>
+      <li>提前查看 Week 12 lab 的 interview 安排，准备好解释你的结果与模型选择。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="dg-krr">
+    <h2>十、Advanced KRR Assignment 讲解</h2>
+    <p class="lead">这份 100 分作业检验符号推理基本功：Q1 命题逻辑 25 分、Q2 前向/后向推理 35 分、Q3 一阶归结 40 分。</p>
+    <h3>Q1：语义分类与 CNF（25 分）</h3>
+    <ul>
+      <li><strong>语义分类：</strong>用真值表或语义论证判断公式是 valid（所有赋值真）、satisfiable but not valid（至少一真一假）、还是 unsatisfiable。对 satisfiable-not-valid 必给一组满足赋值和一组伪造赋值。</li>
+      <li><strong>CNF 转换：</strong>按顺序做 Implication elimination（<code>A→B ≡ ¬A∨B</code>）、De Morgan、double negation、distribution（<code>∨</code> 对 <code>∧</code> 分配）、去重/化简。每一步写出使用的规则，最后逐条标注 Horn / Non-Horn（Horn 子句至多一个正文字）。</li>
+      <li><strong>Horn 判定：</strong>正文字个数 ≤1 为 Horn；不要只看子句长度。<code>¬A∨¬B</code> 是 Horn（0 个正文字），<code>A∨B</code> 不是。</li>
+      <li><strong>附加条件：</strong>按题目给定事实代入，重新判断可满足性与必须成立的变量；注意“must hold”指在所有满足赋值中都为真。</li>
+    </ul>
+    <h3>Q2：前向/后向推理（35 分）</h3>
+    <ol class="steps">
+      <li><strong>翻译 10 条规则：</strong>严格按 symbol key；没有对应符号的条件可忽略（题目说明）。注意“not … and …”的括号范围，以及“either … or …”通常翻成 <code>∨</code>（除非题面明确 exclusive-or）。</li>
+      <li><strong>前向链：</strong>从初始事实出发，反复触发前提全部已知的规则，把新增事实加入 KB，记录每一轮触发顺序直到推出 S 或饱和。若提前推出 S，要说明是否停止（题问 early stop）。</li>
+      <li><strong>后向链：</strong>从目标 S 反向分解成子目标，按规则深度优先/递归证明，记录调用的规则与事实；遇到无法证明的子目标就回溯或失败。</li>
+      <li><strong>讨论：</strong>前向链是否因为混合相关/不相关规则而做额外工作；增加 <code>¬M</code> 或 <code>A</code> 是否能让推理更直接，结合规则链解释。</li>
+    </ol>
+    <h3>Q3：一阶逻辑归结（40 分）</h3>
+    <ul>
+      <li><strong>标准化与 Skolem 化：</strong>先标准化变量（standardize apart），消除蕴含与量词；存在量词用 Skolem 函数替换（依赖外层全称变量），全称量词省略。</li>
+      <li><strong>CNF：</strong>分配律展开后拆成子句集；对目标 <code>G: ∃x P(x)</code> 取否定 <code>¬G: ∀x ¬P(x)</code>，得到子句 <code>¬P(x)</code>（变量重命名避免冲突）。</li>
+      <li><strong>归结反驳：</strong>两两选子句，找互补文字，做最一般合一（MGU）并写出 resolvent；记录每一步用了哪两条子句与 MGU。推出空子句 <code>□</code> 即证明蕴含。</li>
+      <li><strong>冗余前提：</strong>逐条删去原前提看是否仍能推出空子句，找出最小证明所需的前提集合；说明删掉后哪一步断链。</li>
+      <li><strong>去掉前提 6：</strong>分析原证明是否仍可完成；如果仍能推出，给出证明；若不能，指出卡在哪个子目标并说明理由。不要凭直觉写“肯定还能推出”，要给出归结或反例模型。</li>
+    </ul>
+  </div>
+
+  <div class="foot">FIT5047 课程与作业深度讲解 · 所有截止时间、比例与规则以 Moodle 与教学团队最新通知为准</div>
+</section>
+
+
     
     <div class="section">
         <h3>课程简介</h3>

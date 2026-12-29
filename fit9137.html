@@ -3,84 +3,685 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FIT9137 Introduction to Computer Architecture and Networks</title>
+    <title>FIT9137 Introduction to Computer Architecture and Networks · 课程与作业讲解</title>
     <style>
+        :root {
+            --bg: #f6f8fc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --amber: #b45309;
+            --amber-soft: #fffbeb;
+            --rose: #be123c;
+            --rose-soft: #fff1f2;
+            --green: #047857;
+            --green-soft: #ecfdf5;
+            --code-bg: #0f172a;
+            --radius: 14px;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-            line-height: 1.75;
-            color: #222;
-            max-width: 900px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            line-height: 1.8;
+            color: var(--text);
+            background: var(--bg);
+            max-width: 980px;
             margin: 0 auto;
-            padding: 24px;
-            background: #f8fafc;
+            padding: 28px 20px 60px;
         }
-        h1, h2, h3 {
-            color: #0f172a;
+        h1, h2, h3, h4 { color: #0f172a; line-height: 1.35; }
+        h1 { font-size: 2rem; margin: 0 0 8px; }
+        h2 { font-size: 1.35rem; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-soft); }
+        h3 { font-size: 1.1rem; margin: 22px 0 8px; }
+        h4 { font-size: 1rem; margin: 16px 0 6px; }
+        p { margin: 8px 0; }
+        a { color: var(--primary); }
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #164e63 60%, #0891b2 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 30px 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 18px 35px rgba(8, 145, 178, 0.16);
         }
+        .hero h1 { color: #fff; }
+        .hero p { color: #cffafe; margin: 6px 0; }
+        .hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .chip {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            background: rgba(255,255,255,0.14);
+            color: #ecfeff;
+            border: 1px solid rgba(255,255,255,0.22);
+        }
+        .toc {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 8px 18px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 22px;
+            font-size: 0.94rem;
+        }
+        .toc a { text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
         .section {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 24px;
-            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.05);
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.045);
         }
-        .section ul, .section ol {
-            margin: 0;
-            padding-left: 20px;
+        .section ul, .section ol { padding-left: 22px; margin: 8px 0; }
+        .section li { margin-bottom: 7px; }
+        .lead { color: var(--muted); margin-top: 0; }
+        .note, .warn, .ok, .tip, .danger {
+            border-left: 4px solid;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 14px 0;
         }
-        .section li {
-            margin-bottom: 6px;
+        .note { background: var(--primary-soft); border-color: #6366f1; }
+        .tip { background: var(--green-soft); border-color: #10b981; }
+        .warn { background: var(--amber-soft); border-color: #f59e0b; }
+        .danger { background: var(--rose-soft); border-color: #e11d48; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+        .mini-card {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 14px;
+            background: #fbfdff;
         }
-        .note {
-            background: #eef2ff;
-            border-left: 4px solid #6366f1;
+        .mini-card h4 { margin: 0 0 4px; }
+        .mini-card p { margin: 0; font-size: 0.93rem; color: #334155; }
+        .table-wrap { overflow-x: auto; margin: 12px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 560px; }
+        th, td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+        th { background: #f1f5f9; color: #0f172a; font-weight: 600; }
+        tbody tr:nth-child(even) { background: #fafcff; }
+        code {
+            font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+            background: #eef2f7;
+            color: #0f172a;
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        pre {
+            background: var(--code-bg);
+            color: #e2e8f0;
             padding: 14px 16px;
-            margin: 16px 0;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 0.88rem;
+            line-height: 1.65;
         }
+        pre code { background: transparent; color: inherit; padding: 0; }
+        .steps { counter-reset: step; list-style: none; padding-left: 0; }
+        .steps > li { position: relative; padding-left: 38px; margin-bottom: 12px; }
+        .steps > li::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: #3730a3;
+            margin-right: 4px;
+        }
+        .tag.cyan { background: #cffafe; color: #155e75; }
+        .tag.amber { background: #fef3c7; color: #92400e; }
+        .tag.rose { background: #ffe4e6; color: #9f1239; }
+        .tag.green { background: #d1fae5; color: #065f46; }
         a.button {
             display: inline-block;
             margin-top: 16px;
             padding: 10px 16px;
-            background: #2563eb;
+            background: var(--primary);
             color: #fff;
             border-radius: 8px;
             text-decoration: none;
         }
         footer {
-            margin-top: 40px;
+            margin-top: 36px;
             padding-top: 16px;
-            border-top: 1px solid #e2e8f0;
-            color: #475569;
-            font-size: 0.95rem;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 0.92rem;
+            text-align: center;
+        }
+        @media (max-width: 640px) {
+            body { padding: 16px 12px 44px; }
+            .hero { padding: 22px 18px; }
+            .section { padding: 18px 16px; }
+            h1 { font-size: 1.55rem; }
+            h2 { font-size: 1.18rem; }
         }
     </style>
 </head>
 <body>
-    <h1>FIT9137 Introduction to Computer Architecture and Networks</h1>
+    <header class="hero">
+        <h1>FIT9137 Computer Architecture &amp; Networks</h1>
+        <p>课程讲解 &amp; 作业攻略 · 2026 S2</p>
+        <p>前半学期理解 CPU 与存储，后半学期动手配置路由器、DHCP 与防火墙。</p>
+        <div class="meta">
+            <span class="chip">Monash C6007</span>
+            <span class="chip">2026 S2</span>
+            <span class="chip">Assessment 1 · Memory &amp; MARIE</span>
+            <span class="chip">Assessment 3 · CORE Network</span>
+        </div>
+    </header>
 
-    <div class="section">
-        <h3>课程简介</h3>
-        <p>计算机体系结构与网络基础课程。2026 S2 的考核包含计算机体系结构报告与 MARIE 演示视频，以及基于 CORE 的网络配置作业。</p>
+    <nav class="toc" aria-label="目录">
+        <a href="#course">① 课程内容总览</a>
+        <a href="#assessment">② 评估与提交</a>
+        <a href="#a1">③ Assessment 1 讲解</a>
+        <a href="#q1">④ Q1 内存管理逐步算</a>
+        <a href="#q2">⑤ Q2 MARIE 逐步做</a>
+        <a href="#a3">⑥ Assessment 3 讲解</a>
+        <a href="#taskA">⑦ Task A / B / C 攻略</a>
+        <a href="#checklist">⑧ 报告与提交清单</a>
+        <a href="#resources">⑨ 官方资料</a>
+    </nav>
+
+    <div class="note">
+        本页依据 2026 S2 的 Assessment 1 / Assessment 3 specification 和 submission checklist 整理，重点讲“题目在问什么、每一步怎么算/怎么配、哪里容易丢分”。<strong>具体截止时间与规则以 Moodle、教学团队通知和你下载的个人版 IMN 文件为准。</strong>
     </div>
 
-    <div class="section">
-        <h3>作业资料（2026 S2）</h3>
+    <section class="section" id="course">
+        <h2>① 课程内容总览</h2>
+        <p class="lead">FIT9137 把计算机体系结构与计算机网络放在同一门课里：先看单机如何用二进制表示、寻址、执行指令，再看多台机器如何通过分层协议和网络设备通信。</p>
+        <div class="grid">
+            <div class="mini-card">
+                <h4>计算机体系结构</h4>
+                <p>Von Neumann 架构、CPU / 内存 / I/O、指令周期、数据通路（Data Path）、RTL、MARIE 汇编与微指令。</p>
+            </div>
+            <div class="mini-card">
+                <h4>内存管理</h4>
+                <p>物理/逻辑地址、分页（paging）、帧（frame）、页表、地址位、内部碎片、固定分区（fixed partitioning）。</p>
+            </div>
+            <div class="mini-card">
+                <h4>网络原理</h4>
+                <p>OSI / TCP-IP 分层、物理层与数据链路层、LAN/WAN/骨干网、IPv4 地址与子网、TCP/UDP、端口与服务。</p>
+            </div>
+            <div class="mini-card">
+                <h4>网络配置与安全</h4>
+                <p>静态路由与默认路由、DHCP、防火墙规则与 stateful inspection、ICMP、SSH、用 ping / traceroute / tcpdump 验证。</p>
+            </div>
+        </div>
+        <p>对应到评估：</p>
         <ul>
-            <li><a href="作业文件/2026-S2/FIT9137/FIT9137_Assessment1_Computer_Architecture.pdf" target="_blank">Assessment 1 — Computer Architecture</a></li>
-            <li><a href="作业文件/2026-S2/FIT9137/FIT9137_Assessment3_Network_Configuration.pdf" target="_blank">Assessment 3 — Network Configuration</a></li>
-            <li><a href="作业文件/2026-S2/FIT9137/FIT9137_Assessment_Submission_Checklist.pdf" target="_blank">Assessment Submission Checklist</a></li>
+            <li><strong>Assessment 1</strong>（Weeks 1–3 内容）：Q1 内存管理计算 + Q2 用 MARIE 演示 Von Neumann 架构，个人完成，<strong>占 20%</strong>。</li>
+            <li><strong>Assessment 3</strong>（Weeks 6–12 内容）：在 CORE 模拟器中配置静态路由、DHCP 和 R3 防火墙并写报告，个人完成，<strong>占 45%</strong>。</li>
+            <li>资料文件中没有 Assessment 2 的文档，本页不对其内容与比例作推测，请以 Moodle 为准。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="assessment">
+        <h2>② 评估与提交总览</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>项目</th><th>内容</th><th>截止</th><th>提交物</th><th>权重</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Assessment 1</strong></td>
+                        <td>Memory management report + MARIE 演示视频（个人）</td>
+                        <td>Week 5 · Fri 28 Aug 2026 11:55 PM</td>
+                        <td>报告 <code>firstname_studentID</code> + 视频 <code>firstname_studentID</code></td>
+                        <td><strong>20%</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Assessment 3</strong></td>
+                        <td>CORE 网络配置（Task A/B/C）+ 报告（个人）</td>
+                        <td>Week 14 · Tue 3 Nov 2026 11:55 PM</td>
+                        <td><code>FirstName_STUDENT_ID.imn</code> + <code>FirstName_STUDENT_ID.pdf</code>（≤2000 words）</td>
+                        <td><strong>45%</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="warn">
+            <strong>共同要求：</strong>必须点击最终 <em>Submit assignment</em>，显示 <strong>“Submitted for grading”</strong> 才算提交；Draft 不算。提交前下载回来确认文件可打开、可读；迟交每天扣总分的 5%，超过 7 天 0 分；作业需英文书写，不允许手写文档或把文字做成图片。
+        </div>
+        <div class="danger">
+            <strong>零容忍：</strong>两个评估均为个人作业，禁止抄袭、共享代码/配置、复制网页或教材原文。所有引用需在正文标注并列出参考文献；使用 AI 工具需按课程要求声明。Assessment 1 的视频还用于检测抄袭，必须本人出镜并现场讲解。
+        </div>
+    </section>
+
+    <section class="section" id="a1">
+        <h2>③ Assessment 1 讲解：Memory Management + MARIE</h2>
+        <p class="lead">Assessment 1 满分约 100 分，两个大题各 50 分：Q1 是分页/地址/碎片计算，Q2 是 MARIE 程序还原、运行演示和改写。</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>题</th><th>任务</th><th>形式</th><th>分值</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="4"><strong>Question 1 · Memory Management（50 分）</strong></td></tr>
+                    <tr><td>Q1(a)</td><td>根据 Student ID 算出 X、Y，交换 Process X/Y 后为 Process A 填页表（Page # → Frame #）</td><td>报告</td><td>10</td></tr>
+                    <tr><td>Q1(b)</td><td>32-bit 物理地址中 offset 最少需要多少 bits 并解释</td><td>报告</td><td>5</td></tr>
+                    <tr><td>Q1(c)</td><td>Process A 最后一个字节的逻辑地址（Binary &amp; Hex）及求法</td><td>报告</td><td>5</td></tr>
+                    <tr><td>Q1(d)</td><td>Process A 最后一个字节的物理地址（Binary &amp; Hex）及求法</td><td>报告</td><td>5</td></tr>
+                    <tr><td>Q1(e)</td><td>分页分配下 Process A 造成的内部碎片及理由</td><td>报告</td><td>5</td></tr>
+                    <tr><td>Q1(f)</td><td>若使用 2MB 固定分区，内部碎片是多少并说明</td><td>报告</td><td>10</td></tr>
+                    <tr><td>Q1(g)</td><td>该系统单个进程的最大逻辑大小及求法</td><td>报告</td><td>5</td></tr>
+                    <tr><td>Q1(h)</td><td>系统物理内存大小并展示计算过程</td><td>报告</td><td>5</td></tr>
+                    <tr><td colspan="4"><strong>Question 2 · Von Neumann Architecture with MARIE（50 分）</strong></td></tr>
+                    <tr><td>Q2(a)</td><td>从内存单元还原 MARIE 程序，补全所有引用地址的 label，以文本提交</td><td>报告代码</td><td>7</td></tr>
+                    <tr><td>Q2(b)</td><td>输入 <code>StudentID mod 20</code> 与 <code>+101</code>，用 Step 演示每步数据移动并说明程序目的</td><td>视频</td><td>10</td></tr>
+                    <tr><td>Q2(c)</td><td>截图内存，读取 00C 和 00D 的十六进制结果并转二进制/十进制</td><td>报告</td><td>3</td></tr>
+                    <tr><td>Q2(d)</td><td>前三条指令的微步执行，用 Data Path 与 RTL log 逐步解释</td><td>视频</td><td>10</td></tr>
+                    <tr><td>Q2(e)</td><td>修改程序：显示两数、负数变正、比较并显示较大者</td><td>报告代码</td><td>10</td></tr>
+                    <tr><td>Q2(f)</td><td>进一步用这两个数做乘法并显示结果</td><td>报告代码</td><td>10</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>视频要求（Q2b / Q2d 共 20 分）</h3>
+        <ul>
+            <li>视频最长 <strong>10:00</strong>，超过部分不计分；开头必须放 Appendix A 样式的幻灯片，<strong>展示本人面部和 Student ID</strong>（可用 CoE 或护照代替）。</li>
+            <li>摄像头画面必须在视频角落全程开启；不允许只录屏 + 后期配音，讲解必须在你操作和演示时同步完成。</li>
+            <li>必须用英文讲解；可以分多段录制后合成一个视频；文件名 <code>firstname_studentID</code>。</li>
+            <li>Q2b 要展示输入过程、Step 执行时的寄存器/内存变化，并说明这个程序最终在算什么；Q2d 必须打开 MARIE 的 <strong>Data Path</strong> 视图并展示 <strong>RTL log</strong>，逐条解释前三条指令每个微步的数据流动。</li>
+        </ul>
+        <div class="note">
+            <strong>如果不想露脸：</strong>spec 允许申请改做 live session，但必须在 Week 5 截止日前邮件联系 Safi/Guy/Fatima 说明有效理由，由教学团队安排在 Week 6 周一；没有提前批准不能自行改为现场答辩。
+        </div>
+    </section>
+
+    <section class="section" id="q1">
+        <h2>④ Q1 内存管理：一步一步怎么算</h2>
+        <p class="lead">这题最容易在两处直接丢光分：① X/Y 算错；② 页表/地址的进制和偏移写错。先把题目给的常数整理清楚。</p>
+
+        <div class="grid">
+            <div class="mini-card">
+                <h4>已知条件</h4>
+                <p>页 / 帧大小 = <strong>4KB = 4096 B</strong>；按字节寻址；物理地址 <strong>32-bit</strong>；逻辑地址 <strong>16-bit</strong>；Process A = <strong>17152 B</strong>。</p>
+            </div>
+            <div class="mini-card">
+                <h4>首要步骤</h4>
+                <p>按 Appendix B 的 Student ID 规则算出 <strong>X、Y</strong>，再在图中找到 Process X 与 Process Y 占用的帧并释放；X/Y 错会导致整题 0 分。</p>
+            </div>
+            <div class="mini-card">
+                <h4>关键换算</h4>
+                <p>Process A 需要 <strong>5 页</strong>：前 4 页满，最后一页只用 <strong>768 B</strong>；最后一个字节偏移是 <strong>767 = 0x2FF</strong>。</p>
+            </div>
+        </div>
+
+        <h3>(a) 填 Process A 的页表（10 分）</h3>
+        <ol class="steps">
+            <li>按 Appendix B 计算你的 <code>StudentID mod 4</code> 对应的 X、Y 值（题目给了映射表，例如不同余数对应不同的两个进程编号）。</li>
+            <li>在 Figure 1 的 20 个 frame（F0000HEX–F0013HEX）中标出属于 Process X 和 Process Y 的帧，这些帧被 swap 出去后成为空闲帧。</li>
+            <li>Process A 需要 <code>ceil(17152 / 4096) = 5</code> 页，通常按释放出的空帧顺序依次填入（按题目/课堂约定，从低地址空帧开始分配）。</li>
+            <li>页表每一行填 <code>Page #</code> 和 <code>Frame #</code>，例如 Page 0 → 某个空闲帧的编号；最后一页是 Page 4。注意保留帧号的十六进制格式（如 <code>F0003</code>）。</li>
+        </ol>
+        <div class="warn">
+            常见错误：没有先算 X/Y；用十进制帧号或漏掉 <code>F</code> 前缀；把 17152 B 算成 4 页（忘记 17152 &gt; 16384）；只写 5 行但帧号顺序混乱。页表最终必须与你在 (d) 中使用的最后一页帧号一致。
+        </div>
+
+        <h3>(b) Offset 需要多少 bits（5 分）</h3>
+        <p>一页大小为 4096 B = 2<sup>12</sup> B，按字节寻址，所以页内偏移需要：</p>
+        <pre><code>offset bits = log2(4096) = 12 bits</code></pre>
+        <p>其余 <code>32 - 12 = 20 bits</code> 用于表示物理帧号（frame number），因此该物理地址可寻址 2<sup>32</sup> B。</p>
+
+        <h3>(c) Process A 最后一个字节的逻辑地址（5 分）</h3>
+        <p>逻辑地址从 0 开始编号，最后一个字节地址 = 大小 − 1：</p>
+        <pre><code>17152 - 1 = 17151 (decimal)
+17151 / 4096 = 4 余 767  → 页号 page = 4 (0x4)，页内偏移 offset = 767 (0x2FF)
+十六进制：0x42FF
+二进制：0100 0010 1111 1111（16-bit）</code></pre>
+        <p>写成 16 位逻辑地址时，可以理解为高 4 位是页号 <code>0100</code>（4），低 12 位是偏移 <code>0010 1111 1111</code>（0x2FF）。<strong>注意：16 位逻辑地址下的页号只有 4 位，所以最多 16 页 = 64KB。</strong></p>
+
+        <h3>(d) Process A 最后一个字节的物理地址（5 分）</h3>
+        <p>物理地址 = 该页所在帧的起始地址 + 页内偏移：</p>
+        <pre><code>physical address = frame_number_of_page4 × 4096 + 767
+                 = frame_number_of_page4 × 0x1000 + 0x2FF</code></pre>
+        <ol>
+            <li>从 (a) 的页表里找到 <strong>Page 4</strong> 对应的帧号（设为 <code>F</code>）。</li>
+            <li>该帧的基址为 <code>F × 4096</code>（十六进制就是帧号左移 3 个十六进制位，即 <code>F</code> 后补 <code>000</code>）。</li>
+            <li>加上偏移 <code>0x2FF</code>，得到物理地址的十六进制。</li>
+            <li>转成 32-bit 二进制：20-bit 帧号在高位，12-bit offset <code>0010 1111 1111</code> 在低位。</li>
+        </ol>
+        <pre><code># 示意（把 F 换成你页表里 Page 4 的真实帧号）
+physical address = (F &lt;&lt; 12) + 0x2FF
+32-bit binary = [20-bit frame number][0010 1111 1111]</code></pre>
+
+        <h3>(e) 内部碎片（分页）（5 分）</h3>
+        <p>分页以帧为单位分配，Process A 用 5 页共占 <code>5 × 4096 = 20480 B</code>，实际只用 17152 B：</p>
+        <pre><code>internal fragmentation = 20480 - 17152 = 3328 B
+（也可看成最后一页浪费：4096 - 768 = 3328 B）</code></pre>
+
+        <h3>(f) 固定分区 2MB 的内部碎片（10 分）</h3>
+        <p>固定分区大小 2MB = 2 × 1024 × 1024 = 2,097,152 B。Process A 必须独占整个 2MB 分区：</p>
+        <pre><code>internal fragmentation = 2,097,152 - 17,152 = 2,080,000 B</code></pre>
+        <p>题目通常要求写出 rationale：固定分区不能拆分，进程哪怕只用一个字节也要占整个分区，因此浪费远大于分页。</p>
+
+        <h3>(g) 最大逻辑大小（5 分）</h3>
+        <p>逻辑地址为 16-bit，按字节寻址，所以可表示 2<sup>16</sup> 个地址：</p>
+        <pre><code>max logical size = 2^16 B = 65,536 B = 64 KB</code></pre>
+
+        <h3>(h) 物理内存大小（5 分）</h3>
+        <p>物理地址为 32-bit、按字节寻址，每个地址对应 1 字节：</p>
+        <pre><code>physical memory = 2^32 bytes = 4 GiB (4,294,967,296 B)
+也可以写成 2^32 / 2^30 = 4 GiB</code></pre>
+        <div class="note">
+            图中的 20 个帧只是物理内存的一段示例/局部布局，题目说物理地址是 32-bit；回答 (h) 时应按 32 位地址推出 2<sup>32</sup> B。若课堂/题目另有解释，以讲师答案为准，但务必写出 <code>2^32 bytes</code> 的推导过程。
+        </div>
+    </section>
+
+    <section class="section" id="q2">
+        <h2>⑤ Q2 MARIE：还原、演示与改写</h2>
+        <p class="lead">MARIE（Machine Architecture that is Really Intuitive and Easy）是课程里的教学用 CPU：16 位指令/数据、1 个累加器 AC、4 个寄存器、4096 字内存。Q2 考的是你能不能从机器码还原程序，并理解每条指令在数据通路中怎么走。</p>
+
+        <h3>MARIE 指令速查（答题前对照课件）</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Opcode（hex 首位）</th><th>助记符</th><th>作用</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>LOAD X</td><td>AC ← M[X]</td></tr>
+                    <tr><td>2</td><td>STORE X</td><td>M[X] ← AC</td></tr>
+                    <tr><td>3</td><td>ADD X</td><td>AC ← AC + M[X]</td></tr>
+                    <tr><td>4</td><td>SUBT X</td><td>AC ← AC − M[X]</td></tr>
+                    <tr><td>5</td><td>INPUT</td><td>AC ← 输入（十进制）</td></tr>
+                    <tr><td>6</td><td>OUTPUT</td><td>输出 AC</td></tr>
+                    <tr><td>7</td><td>HALT</td><td>停止</td></tr>
+                    <tr><td>8</td><td>SKIPCOND 400/800/000</td><td>按条件跳过下一条：AC=0 / AC&lt;0 / AC&gt;0（以课件记号为准）</td></tr>
+                    <tr><td>9</td><td>JUMP X</td><td>PC ← X</td></tr>
+                    <tr><td>A</td><td>CLEAR</td><td>AC ← 0</td></tr>
+                    <tr><td>B / C / D</td><td>ADDI / JUMPI / STOREI</td><td>间接寻址版本（地址指向指针）</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>(a) 还原程序（7 分，报告提交代码文本）</h3>
+        <ol class="steps">
+            <li>从题目内存表（通常是 4 位十六进制机器码）逐格读取：第一位是 opcode，后三位是地址/操作数。</li>
+            <li>把 opcode 换成助记符，比如 <code>1004</code> → <code>LOAD 004</code>；<code>5000</code> → <code>INPUT</code>；<code>7000</code> → <code>HALT</code>。</li>
+            <li>给每条被引用的地址起 label（数据变量、循环入口、分支目标），例如 <code>Num1</code>、<code>Num2</code>、<code>Loop</code>、<code>Result</code>、<code>End</code>。</li>
+            <li>数据区用 <code>DEC</code> / <code>HEX</code> 并保留地址 <code>00C</code>、<code>00D</code>（题目要求结果在该两处）；注意 MARIE 汇编器语法（<code>LABEL, OPCODE OPERAND</code>，注释用 <code>/</code>）。</li>
+            <li>报告里必须提交<strong>文字代码</strong>，不能贴代码截图。</li>
+        </ol>
+        <div class="tip">
+            检查技巧：把所有 label 地址算回三位十六进制，再转回机器码，看是否和题目表一一对应；特别检查 <code>JUMP</code>/<code>SKIPCOND</code> 的目标地址和 <code>00C</code>/<code>00D</code> 是否落在数据区而不是指令区。
+        </div>
+
+        <h3>(b) 运行并演示（10 分，视频）</h3>
+        <ol class="steps">
+            <li>在 MARIE 模拟器里 Assembler 后，启动程序；根据提示依次输入：
+                <pre><code>Input 1 = StudentID mod 20
+Input 2 = (StudentID mod 20) + 101</code></pre>
+                用十进制输入（例如余数是 7，就输 7 和 108）。</li>
+            <li>用 <strong>Step</strong> 按钮逐步执行，而不要直接 Run 到底；在关键指令处停一下，说明 AC、PC、MAR（或 MARIE 视图中的寄存器）与内存如何变化。</li>
+            <li>重点展示：两次 INPUT 后数据存到哪、程序进行了什么运算、结果如何写入 <code>00C</code>/<code>00D</code>、何时 HALT。</li>
+            <li>最后用一两句话总结程序目的（例如“读入两个数，计算它们的……并存入 00C/00D”），并解释判断依据是指令序列。</li>
+            <li>同步保持摄像头角落开启、开头有本人+Student ID 幻灯片。</li>
+        </ol>
+
+        <h3>(c) 读取结果（3 分，报告）</h3>
+        <p>在模拟器 Memory 视图找到地址 <code>00C</code> 和 <code>00D</code> 的十六进制值，并完成转换：</p>
+        <pre><code># 例：若 00C = 000A
+000A (hex) = 0000 0000 0000 1010 (binary) = 10 (decimal)
+# 若为负数（最高位/符号位按课程约定），需按补码/符号说明正确解释</code></pre>
+        <ul>
+            <li>贴 Memory 截图；注明 <code>00C</code>、<code>00D</code> 分别是哪个量。</li>
+            <li>逐位写出十六进制 → 二进制 → 十进制的计算或按权展开过程，不要只给答案。</li>
         </ul>
 
-        <div class="note">
-            <p>以上为 2026 S2 官方作业说明与提交检查清单，仅作学习参考。作业要求、截止时间与评分规则请以 Moodle 和任课老师的最新通知为准。</p>
-        </div>
-    </div>
+        <h3>(d) 前三条指令的微步演示（10 分，视频）</h3>
+        <p>需要在 MARIE 中打开 <strong>Data Path</strong> 视图，并显示 <strong>RTL log</strong>。对第一条指令（通常为 <code>INPUT</code> / <code>LOAD</code> 等）执行微步，逐项说明取指周期：</p>
+        <pre><code>T0: MAR ← PC
+T1: MBR ← M[MAR], PC ← PC + 1
+T2: IR ← MBR
+T3: 译码 / 执行（如读出操作数地址或读入数据）
+        </code></pre>
+        <ul>
+            <li>每条指令至少讲清：<strong>MAR</strong>（地址送哪）、<strong>MBR</strong>（数据从内存读到哪）、<strong>PC</strong> 如何自增、<strong>IR</strong> 如何译码、<strong>AC</strong> 何时变化。</li>
+            <li>把 RTL log 里每一步的等式与 Data Path 中高亮的线路/寄存器对应起来，解释为什么要经过这些寄存器。</li>
+            <li>视频里不要只念 log；说明每条微操作在 Von Neumann 架构“取指—译码—执行”中的角色。</li>
+        </ul>
 
-    <a class="button" href="index.html">← 返回目录</a>
+        <h3>(e) 修改程序：显示、取正、比较、输出较大值（10 分）</h3>
+        <p>这是一个综合小程序，建议拆成四个功能块，再组合：</p>
+        <ol class="steps">
+            <li><strong>显示两数</strong>：把 <code>00C</code>、<code>00D</code> 分别 <code>LOAD</code> 后 <code>OUTPUT</code>（若原程序输出格式有要求，按题目）。</li>
+            <li><strong>负数变正</strong>：对每个数做判断：<code>LOAD X</code> → <code>SKIPCOND 800</code>（若 AC&lt;0 则跳过下一条）→ <code>JUMP AlreadyPositive</code> → <code>CLEAR</code> → <code>SUBT X</code> → <code>STORE X</code>（用 0 − 负数得到正数）；或使用 <code>SKIPCOND</code> 的相反分支。<code>AlreadyPositive</code> 处继续。</li>
+            <li><strong>比较大小</strong>：<code>LOAD A</code> → <code>SUBT B</code> → <code>SKIPCOND 800</code>（若 A−B&lt;0，即 A&lt;B，则跳过下一条）→ <code>LOAD A</code> → <code>JUMP Output</code>；否则 <code>LOAD B</code>；在 <code>Output</code> 处 <code>OUTPUT</code>。</li>
+            <li><strong>输出较大值</strong>：把选中的值 OUTPUT；最后 HALT。注意所有分支结束时不要“掉进”另一分支，必要时用无条件 <code>JUMP</code> 汇合。</li>
+        </ol>
+        <div class="warn">
+            <strong>常见坑：</strong><code>SKIPCOND</code> 的条件码/跳过逻辑搞反（只跳下一条，不是跳到目标）；忘记 <code>HALT</code> 导致继续执行数据；取负时直接写 <code>SUBT</code> 却没先 <code>CLEAR</code>；比较时把 A、B 顺序弄反；修改后没有重新 Assembler 就运行。
+        </div>
+
+        <h3>(f) 用这两个数做乘法（10 分）</h3>
+        <p>MARIE 没有乘法指令，标准做法是<strong>用循环反复加法</strong>模拟乘法：</p>
+        <ul>
+            <li>先把两个数取绝对值并处理符号（同号结果为正，异号为负）；可用 (e) 中的取正代码。</li>
+            <li>设 <code>Result = 0</code>，<code>Counter = 乘数</code>；循环：<code>Result += 被乘数</code>，<code>Counter -= 1</code>；直到 Counter = 0 停止。</li>
+            <li>循环出口用 <code>SKIPCOND 400</code>（AC=0 时跳过下一条）或先比较再跳转；确保 0 乘任何数为 0、负数处理正确。</li>
+            <li>最后把 <code>Result</code> 输出并 HALT；报告提交文本代码，并可在注释中写明输入/输出含义。</li>
+        </ul>
+        <pre><code>/ 乘法核心思路（伪代码）
+Result = 0
+Loop:
+    if Counter == 0: goto Done
+    Result = Result + Multiplicand
+    Counter = Counter - 1
+    goto Loop
+Done:
+    Load Result
+    Output
+    Halt
+        </code></pre>
+        <div class="tip">
+            先让 (e) 完全正确，再在 (e) 的基础上加 (f)；把 (e) 的取正、比较代码复用，乘法的符号处理会简单很多。报告中的代码要能直接复制进 MARIE 汇编器通过。
+        </div>
+    </section>
+
+    <section class="section" id="a3">
+        <h2>⑥ Assessment 3 讲解：CORE 网络配置与安全</h2>
+        <p class="lead">满分 100 分，占课程 45%。你要在个人化的 CORE 配置文件中完成 Task A 路由（45 分）、Task B DHCP（10 分）和 Task C 防火墙（45 分），并提交配置文件和 ≤2000 词的英文报告。</p>
+
+        <h3>网络拓扑先看懂</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>区域 / 节点</th><th>作用</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Talos</strong></td><td>内部网络 <code>Internal</code> + 对外服务 <code>DMZ</code>；Internet 出口路由器是 <strong>R3</strong>，同时充当防火墙。</td></tr>
+                    <tr><td><strong>Delos</strong></td><td>两块子网：客户端与私有服务器子网、公共服务器子网；唯一路由器是 <strong>minerva</strong>。</td></tr>
+                    <tr><td><strong>Internet / clio</strong></td><td>Internet 路由器模拟公网；clio 是全局 DNS，解析 <code>talos.edu</code> 与 <code>delos.edu</code>。</td></tr>
+                    <tr><td><strong>Delos 公共服务器</strong></td><td><code>apollo</code>（web）、<code>artemis</code>（DNS）、<code>demeter</code>（mail）。</td></tr>
+                    <tr><td><strong>leto</strong></td><td>Delos 客户端子网里的私有本地服务器，必须保留静态 IP，不能改成 DHCP 客户端。</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="note">
+            <strong>DNS 不用改：</strong>课程配置已让各组织的 DNS 服务器向 clio 的 <strong>UDP 53</strong> 查询；因此 Task C 防火墙要放行 DMZ 中 DNS 服务器向外的 DNS 请求（规则 2），不要修改 DNS 服务器配置。
+        </div>
+
+        <h3 id="taskA">Task A · Routing（45 分）</h3>
+        <p>全网路由器初始没有路由表，目标：</p>
+        <ol>
+            <li><strong>(18 分)</strong> Talos 内部所有主机之间经<strong>最优路径（最高 bandwidth）</strong> 互通；只能使用静态路由，需配置 R1、R2、R3、R4。</li>
+            <li><strong>(18 分)</strong> 在报告中解释为什么选这条最优路径，并用配置中的 hop 数、延迟（µs 为传播延迟）、链路速度（影响传输延迟）给出<strong>数值计算/对比</strong>。假设路由器处理与排队延迟可忽略。</li>
+            <li><strong>(9 分)</strong> Talos 内所有路由器的默认路由指向 <strong>R3</strong>；R3 和 minerva 的默认路由指向 <strong>Internet</strong> 路由器。不要产生路由环路。</li>
+        </ol>
+        <h4>操作步骤</h4>
+        <ol class="steps">
+            <li>打开个人 <code>.imn</code> 文件，先整理出每个路由器的接口、IP、子网、链路带宽/延迟（最好画一张表）。</li>
+            <li>确定 Talos 内每个目标子网应走哪个下一跳（next hop）；对每条候选路径计算 cost：传输延迟 = 数据大小 / 链路速率（若题目给包大小则按题目算），再加各段传播延迟与 hop 的影响，比较得出最高 bandwidth 的最优路径。</li>
+            <li>在 CORE GUI 中右键路由器 → <strong>Services → StaticRoute</strong>，把 <code>ip route add ...</code> 命令写进去并保存（直接在弹出的 terminal 里敲命令只在本次运行有效，停止仿真就丢失）。</li>
+            <li>默认路由：Talos 内路由器 <code>0.0.0.0/0 via R3</code>；R3 和 minerva 的默认路由指向 Internet。配置时注意接口名/IP 以你的 IMN 文件为准。</li>
+            <li>启动仿真后逐对测试 <code>ping</code> / <code>traceroute</code>；确认没有环路，确认实际转发路径符合你的计算。</li>
+            <li>保存 CORE 文件（File → Save / 覆盖 .imn），并额外备份到 VM 外。</li>
+        </ol>
+        <div class="warn">
+            <strong>禁止修改：</strong>不能改拓扑、节点/设备名、IP 分配，不能增删节点，不能改链路速度/延迟，也不能额外启用 dynamic routing、VLAN、VPN、NAT。违反会被判无效并 0 分。
+        </div>
+
+        <h3>Task B · DHCP（10 分）</h3>
+        <ol class="steps">
+            <li>在 <strong>minerva</strong> 上启用/配置 DHCP 服务，为 Delos 的客户端子网动态分配 IP 和其他必要参数（网关、DNS 等）。</li>
+            <li>参考 <strong>R1</strong> 上已有的 DHCP 配置格式（服务范围、option、lease time 等）。</li>
+            <li>写入参数时要说明 rationale：地址池范围为何选这段（避开网关/服务器静态地址）、子网掩码、默认网关、DNS server、<code>leasetime</code> 取值理由（例如实验环境用较短/中等租期便于回收）。</li>
+            <li>把 Delos 客户端电脑的 IP 配置从 static 改成 <strong>DHCP client</strong>；但 <strong>leto 必须保持静态 IP</strong>。</li>
+            <li>启动仿真，确认客户端能拿到地址、能 ping 通其他节点、能访问外部/DNS；用 <code>ip addr</code> / <code>ifconfig</code> 验证。</li>
+            <li>把 DHCP 配置保存进 .imn 文件（GUI 的 DHCP service 配置会持久化，terminal 临时修改不会）。</li>
+        </ol>
+
+        <h3>Task C · Firewall（45 分）</h3>
+        <p>在 <strong>R3</strong> 的 Firewall service 中配置规则，默认策略为<strong>拒绝所有其他流量</strong>，只放行下面 7 类规则。注意 firewall 是 45 分的大头，且每一小项都要求测试成功，少一条方向/服务就可能全项 0 分。</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>规则</th><th>要求</th><th>分</th><th>配置要点</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>外部（Talos 之外）→ DMZ，仅允许每台服务器对外提供的<strong>对应服务</strong>：DNS 只 DNS、web 只 HTTP、mail 只 SMTP</td>
+                        <td>9</td>
+                        <td>按目的服务器 IP + 协议/端口精确放行；不要写成整个 DMZ 全开。注意 DNS 为 UDP 53（及必要时 TCP 53，按课程要求），HTTP 为 TCP 80，SMTP 为 TCP 25。</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>DMZ 服务器可以发起其服务所需的出站通信，且仅限该服务（stateful：DMZ → External）</td>
+                        <td>6</td>
+                        <td>例如 DMZ DNS 服务器向 clio 的 UDP 53 发起查询；只允许该服务对应流量，不要放开 DMZ 全部出站。</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>Internal 主机可访问 DMZ 服务器提供的所有服务（stateful：Internal → DMZ），包括 DMZ 上的 SSH（测试用）</td>
+                        <td>6</td>
+                        <td>可用地址范围 + IP 流量表示；Internal → DMZ 允许，但回包依赖 stateful inspection；不要忘记把所有服务（HTTP/SMTP/DNS/SSH 等）包含。</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>Internal 主机之间互通（经 R3 的内部流量全放行）</td>
+                        <td>3</td>
+                        <td>允许 Internal 网段到 Internal 网段的所有 IP 流量。</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>Internal 可访问外部服务器；外部 → Internal 仅允许由内部发起的通信的响应（stateful Internal → External）</td>
+                        <td>9</td>
+                        <td>允许内部发起到 External，谨慎选择服务（不要过度放行）；依赖 stateful inspection 只允许回包。</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>只允许 Talos 客户端子网（连接在 <strong>R1.eth0</strong> 的子网）的节点 SSH 到 R3</td>
+                        <td>4</td>
+                        <td>源地址限制为 R1.eth0 所在子网，目的为 R3，协议 TCP 22；其他网段一律不允许 SSH R3。</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>ICMP echo：R3 ↔ Internal 节点和所有 DMZ 服务器，双向 request/reply 都允许</td>
+                        <td>8</td>
+                        <td>需要同时处理 R3 发出 echo request、接收 echo reply，以及内部/DMZ 向 R3 发 echo request、R3 回 echo reply；建议按方向写清 ICMP type（request=8, reply=0），注意“只放行 ping”不要误放行全部 ICMP。</td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>所有其他流量必须 drop</td>
+                        <td>—</td>
+                        <td>默认策略设为 deny/drop；若未满足，防火墙总分扣 30%。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <h4>状态检测（stateful inspection）怎么理解</h4>
+        <ul>
+            <li>连接必须由<strong>更可信一侧</strong>发起、向较低可信一侧；反向流量只有是已建立连接的<strong>响应</strong>才允许。</li>
+            <li>要求中标注“Higher to Lower”的规则：信任等级高的接口 → 低的接口允许 initiation，低 → 高只允 response packets。</li>
+            <li>如果某个方向需要两条规则（进入/返回），只写对一条<strong>不给部分分</strong>；如果规则过于宽松（允许了超出题目要求的流量）也会整项不得分。</li>
+        </ul>
+        <h4>测试与验证</h4>
+        <ul>
+            <li>启动仿真后，用 <code>ping</code> 测 ICMP 与可达性；<code>traceroute</code> 看路径；<code>lynx</code>/<code>curl</code> 测 HTTP；<code>ssh muni@&lt;ip&gt;</code>（密码 <code>muni</code>）测 SSH；<code>nslookup</code>/<code>dig</code> 测 DNS；内部访问外部用 <code>ping</code>/web 等验证回包。</li>
+            <li>用 <code>tcpdump -i eth0</code>（或 GUI 右键 → tcpdump）确认请求是否到达、响应是否被丢弃；<code>tcpdump -w /home/muni/R3_eth3.pcap -i eth3</code> 抓包后可用 Wireshark 分析。</li>
+            <li>测试时特别检查“不该通的不能通”：例如非客户端子网 SSH R3、外部直接访问 Internal、外部访问服务器非对应端口，都应失败。</li>
+            <li><strong>最后提交的 .imn 文件中 R3 必须启用 Firewall service。</strong>保存配置并备份。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="checklist">
+        <h2>⑧ 报告与提交清单</h2>
+        <h3>Assessment 1 报告与视频</h3>
+        <ul>
+            <li>先算对 X/Y，再完成页表 (a)；确保 (a) 的 Page 4 帧号与 (d) 的物理解释一致。</li>
+            <li>报告为可搜索文本（不是图片/手写），文件命名 <code>firstname_studentID</code>；视频同名，≤10 分钟。</li>
+            <li>视频开头展示本人 + Student ID 幻灯片，角落保持摄像头画面，现场英文讲解；Q2b 用 Step，Q2d 打开 Data Path + RTL log。</li>
+            <li>Q2(a)(c)(e)(f) 代码/计算以文字提交，不贴截图；所有引用标注来源。</li>
+            <li>在 Moodle/Turnitin 最终提交，确认状态为 Submitted for grading，并下载回查文件可读。</li>
+        </ul>
+        <h3>Assessment 3</h3>
+        <ul>
+            <li>从 Moodle 下载<strong>本人专属</strong>的 .imn 文件，用别人的 IMN 会 0 分。</li>
+            <li>所有修改都通过 GUI 的 <strong>StaticRoute / DHCP / Firewall service</strong> 保存，不能只敲临时命令；保存前确认改动已写入 .imn。</li>
+            <li>提交两个文件：<code>FirstName_STUDENT_ID.imn</code> 和 <code>FirstName_STUDENT_ID.pdf</code>（≤2000 words），不要压缩包，分别在同一个 Moodle 提交链接上传。</li>
+            <li>报告结构：Task A 路径选择与计算、Task B DHCP 参数与理由、Task C 每条 firewall rule 的解释与测试结果（可附配置命令/截图）；同类配置说明一次即可，再列各节点差异。</li>
+            <li>报告用英文、文字可搜索；Turnitin 对 .imn 的警告/报错可以忽略，但 PDF 需正常提交。</li>
+            <li>测试通过再提交：提交后无法修改；至少提前一天完成并做离线备份。</li>
+        </ul>
+        <div class="danger">
+            <strong>迟交与无效提交：</strong>每天扣 5%（不足一天按一天算），超过 7 天 0 分；只交报告或只交 IMN 文件 0 分；文件打不开/不可读可能 0 分；Draft 状态不评分。
+        </div>
+    </section>
+
+    <section class="section" id="resources">
+        <h2>⑨ 官方资料</h2>
+        <div class="resource-group">
+            <h3>Assessment 1</h3>
+            <ul>
+                <li><a href="作业文件/2026-S2/FIT9137/FIT9137_Assessment1_Computer_Architecture.pdf">Assessment 1 Specification: Computer Architecture</a></li>
+                <li><a href="作业文件/2026-S2/FIT9137/FIT9137_Assessment_Submission_Checklist.pdf">Assessment Submission Checklist</a></li>
+            </ul>
+        </div>
+        <div class="resource-group">
+            <h3>Assessment 3</h3>
+            <ul>
+                <li><a href="作业文件/2026-S2/FIT9137/FIT9137_Assessment3_Network_Configuration.pdf">Assessment 3 Specification: Network Configuration and Security</a></li>
+            </ul>
+        </div>
+        <div class="note">
+            MARIE 模拟器、CORE 模拟器和个人 IMN 文件需从 Moodle 或实验环境获取；Assessment 2 的资料不在本地作业文件夹中，请直接在 Moodle 查看。
+        </div>
+        <a class="button" href="index.html">← 返回目录</a>
+    </section>
 
     <footer>
-        <p>Monash AI 课程指南 · FIT9137</p>
+        Monash AI 课程指南 · FIT9137
     </footer>
 </body>
 </html>

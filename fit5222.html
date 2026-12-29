@@ -3,109 +3,668 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FIT5222 Planning and Automated Reasoning</title>
+    <title>FIT5222 Planning and Automated Reasoning · 课程与作业讲解</title>
     <style>
+        :root {
+            --bg: #f6f8fc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --amber: #b45309;
+            --amber-soft: #fffbeb;
+            --rose: #be123c;
+            --rose-soft: #fff1f2;
+            --green: #047857;
+            --green-soft: #ecfdf5;
+            --code-bg: #0f172a;
+            --radius: 14px;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-            line-height: 1.75;
-            color: #222;
-            max-width: 900px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            line-height: 1.8;
+            color: var(--text);
+            background: var(--bg);
+            max-width: 980px;
             margin: 0 auto;
-            padding: 24px;
-            background: #f8fafc;
+            padding: 28px 20px 60px;
         }
-        h1, h2, h3 {
-            color: #0f172a;
+        h1, h2, h3, h4 { color: #0f172a; line-height: 1.35; }
+        h1 { font-size: 2rem; margin: 0 0 8px; }
+        h2 { font-size: 1.35rem; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--primary-soft); }
+        h3 { font-size: 1.1rem; margin: 22px 0 8px; }
+        h4 { font-size: 1rem; margin: 16px 0 6px; }
+        p { margin: 8px 0; }
+        a { color: var(--primary); }
+        .hero {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 30px 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 18px 35px rgba(30, 58, 138, 0.18);
         }
+        .hero h1 { color: #fff; }
+        .hero p { color: #dbeafe; margin: 6px 0; }
+        .hero .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .chip {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            background: rgba(255,255,255,0.14);
+            color: #eff6ff;
+            border: 1px solid rgba(255,255,255,0.22);
+        }
+        .toc {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 8px 18px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 22px;
+            font-size: 0.94rem;
+        }
+        .toc a { text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
         .section {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 24px;
-            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.05);
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.045);
         }
-        .section ul, .section ol {
-            margin: 0;
-            padding-left: 20px;
+        .section ul, .section ol { padding-left: 22px; margin: 8px 0; }
+        .section li { margin-bottom: 7px; }
+        .lead { color: var(--muted); margin-top: 0; }
+        .note, .warn, .ok, .tip {
+            border-left: 4px solid;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 14px 0;
         }
-        .section li {
-            margin-bottom: 6px;
+        .note { background: var(--primary-soft); border-color: #6366f1; }
+        .tip { background: var(--green-soft); border-color: #10b981; }
+        .warn { background: var(--amber-soft); border-color: #f59e0b; }
+        .danger { background: var(--rose-soft); border-color: #e11d48; }
+        .note strong, .warn strong, .ok strong, .tip strong, .danger strong { display: inline; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+        .mini-card {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 12px 14px;
+            background: #fbfdff;
         }
-        .note {
-            background: #eef2ff;
-            border-left: 4px solid #6366f1;
+        .mini-card h4 { margin: 0 0 4px; }
+        .mini-card p { margin: 0; font-size: 0.93rem; color: #334155; }
+        .table-wrap { overflow-x: auto; margin: 12px 0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.93rem; min-width: 540px; }
+        th, td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; vertical-align: top; }
+        th { background: #f1f5f9; color: #0f172a; font-weight: 600; }
+        tbody tr:nth-child(even) { background: #fafcff; }
+        code {
+            font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+            background: #eef2f7;
+            color: #0f172a;
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        pre {
+            background: var(--code-bg);
+            color: #e2e8f0;
             padding: 14px 16px;
-            margin: 16px 0;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 0.88rem;
+            line-height: 1.65;
         }
-        .resource-group {
-            margin-bottom: 18px;
+        pre code { background: transparent; color: inherit; padding: 0; }
+        .steps { counter-reset: step; list-style: none; padding-left: 0; }
+        .steps > li {
+            position: relative;
+            padding-left: 38px;
+            margin-bottom: 12px;
         }
-        .resource-group h3 {
-            margin: 0 0 8px 0;
-            font-size: 1.08rem;
+        .steps > li::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 2px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .resource-group ul {
-            margin: 0;
-            padding-left: 20px;
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: #e0e7ff;
+            color: #3730a3;
+            margin-right: 4px;
         }
+        .tag.amber { background: #fef3c7; color: #92400e; }
+        .tag.rose { background: #ffe4e6; color: #9f1239; }
+        .tag.green { background: #d1fae5; color: #065f46; }
         a.button {
             display: inline-block;
             margin-top: 16px;
             padding: 10px 16px;
-            background: #2563eb;
+            background: var(--primary);
             color: #fff;
             border-radius: 8px;
             text-decoration: none;
         }
         footer {
-            margin-top: 40px;
+            margin-top: 36px;
             padding-top: 16px;
-            border-top: 1px solid #e2e8f0;
-            color: #475569;
-            font-size: 0.95rem;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 0.92rem;
+            text-align: center;
+        }
+        @media (max-width: 640px) {
+            body { padding: 16px 12px 44px; }
+            .hero { padding: 22px 18px; }
+            .section { padding: 18px 16px; }
+            h1 { font-size: 1.55rem; }
+            h2 { font-size: 1.18rem; }
         }
     </style>
 </head>
 <body>
-    <h1>FIT5222 Planning and Automated Reasoning</h1>
+    <header class="hero">
+        <h1>FIT5222 Planning and Automated Reasoning</h1>
+        <p>课程讲解 &amp; 作业攻略 · 2026 S2</p>
+        <p>从 Flatland 多智能体路径规划到 PDDL 厨房规划，一份按官方资料整理的完整上手笔记。</p>
+        <div class="meta">
+            <span class="chip">Monash C6007</span>
+            <span class="chip">2026 S2</span>
+            <span class="chip">Assignment 1 · Flatland</span>
+            <span class="chip">Assignment 2 · Too Many Chefs</span>
+        </div>
+    </header>
 
-    <div class="section">
-        <h3>课程简介</h3>
-        <p>规划与自动推理课程，围绕状态空间搜索、经典规划与 PDDL 建模展开。2026 S2 的作业包括多智能体路径规划挑战（Flatland）以及基于 PDDL 的厨房规划任务（Too Many Chefs）。</p>
+    <nav class="toc" aria-label="目录">
+        <a href="#course">① 这门课在讲什么</a>
+        <a href="#assessment">② 2026 S2 评估总览</a>
+        <a href="#a1">③ Assignment 1 讲解</a>
+        <a href="#a1-how">④ Flatland 怎么做</a>
+        <a href="#a2">⑤ Assignment 2 讲解</a>
+        <a href="#a2-how">⑥ Too Many Chefs 怎么做</a>
+        <a href="#checklist">⑦ 提交与保分清单</a>
+        <a href="#resources">⑧ 官方资料</a>
+    </nav>
+
+    <div class="note">
+        本页基于 2026 S2 官方 specification、Kitchen Guide、rubric 和 contest server 手册整理，重点讲“题目要什么、代码怎么写、分怎么拿”。<strong>所有截止时间、比例和规则请以 Moodle 与教学团队最新通知为准。</strong>
     </div>
 
-    <div class="section">
-        <h3>作业资料（2026 S2）</h3>
-
-        <div class="resource-group">
-            <h3>Assignment 1 — The Flatland Challenge</h3>
-            <ul>
-                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment1_Flatland_Challenge_Specification.pdf" target="_blank">Assignment 1 Specification — Flatland Challenge</a></li>
-                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment1_Introduction_to_Flatland.pdf" target="_blank">Introduction to Flatland</a></li>
-                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment1_Contest_Server_Setup.pdf" target="_blank">Contest Server Setup Guide</a></li>
-                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment1_Video_Presentation_Rubric.pdf" target="_blank">Video Presentation Rubric</a></li>
-            </ul>
+    <section class="section" id="course">
+        <h2>① 这门课在讲什么</h2>
+        <p class="lead">FIT5222 的核心是“让机器自动找到一串动作，把世界从初始状态变成目标状态”，并理解这些规划器背后的推理方法。</p>
+        <div class="grid">
+            <div class="mini-card">
+                <h4>Search &amp; Pathfinding</h4>
+                <p>状态空间、BFS/Dijkstra/A*、启发式（admissible / consistent）、时间扩展图；对应 Flatland 的路径规划。</p>
+            </div>
+            <div class="mini-card">
+                <h4>Classical Planning &amp; PDDL</h4>
+                <p>用 PDDL 描述对象、谓词、动作（precondition / effect）、初始状态和目标，再交给 Fast Downward 等规划器求解。</p>
+            </div>
+            <div class="mini-card">
+                <h4>Multi-Agent Planning</h4>
+                <p>多个智能体的冲突消解、优先级规划、CBS、联合规划；Flatland 的 Q3 与 Too Many Chefs 的多厨师协作。</p>
+            </div>
+            <div class="mini-card">
+                <h4>Execution &amp; Replanning</h4>
+                <p>规划不是一次性的：故障、订单变化、超时、状态变化都需要 <code>should_replan</code> 或 <code>replan</code>。</p>
+            </div>
         </div>
+        <p>两个作业分别覆盖两条主线：</p>
+        <ul>
+            <li><strong>Assignment 1 — Flatland Challenge</strong>：写通用路径规划算法，在 2D 轨道网格上让多个火车/智能体无冲突地到达目标，并处理故障与截止时间。</li>
+            <li><strong>Assignment 2 — Too Many Chefs</strong>：用 PDDL 给 Overcooked 风格厨房建模，生成 PDDL 问题、调用规划器、再把动作序列翻译回游戏 mutation，让厨师完成订单。</li>
+        </ul>
+    </section>
 
-        <div class="resource-group">
-            <h3>Assignment 2 — Too Many Chefs!</h3>
-            <ul>
-                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment2_Too_Many_Chefs_Specification.pdf" target="_blank">Assignment 2 Specification — Too Many Chefs!</a></li>
-                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment2_Kitchen_Guide.pdf" target="_blank">Kitchen Guide</a></li>
-                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment2_Presentation_Rubric.pdf" target="_blank">Presentation Rubric</a></li>
-            </ul>
+    <section class="section" id="assessment">
+        <h2>② 2026 S2 评估总览</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>评估</th><th>内容</th><th>截止 / 形式</th><th>分值</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td rowspan="2"><strong>Assignment 1</strong><br>Flatland Challenge</td>
+                        <td>Part A：Q1 单智能体路径规划</td>
+                        <td>Wed 19 Aug 2026, 11:55 PM（仅 Part A 截止）</td>
+                        <td>15 + 25 + 60 + 50 = <strong>150</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Part B：Q2 多智能体 + Q3 完整 MAPF + 5 分钟讲解视频，另有个人 short interview</td>
+                        <td>Fri 11 Sep 2026, 11:55 PM</td>
+                        <td>（见左）</td>
+                    </tr>
+                    <tr>
+                        <td rowspan="2"><strong>Assignment 2</strong><br>Too Many Chefs</td>
+                        <td>Levels 1–3：PDDL domain / problem generator / plan translator</td>
+                        <td>Mon 2 Nov 2026, 9:00 AM AEDT（Week 14）</td>
+                        <td>10 + 15 + 25 = <strong>50</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Level 4：可选 2v2 Open Kitchen Tournament<br>Presentation &amp; Q&amp;A</td>
+                        <td>展示窗口：2 Nov 13:00 – 18 Nov 17:00</td>
+                        <td>Level 4 最多 <strong>+5 bonus</strong><br>展示与问答 <strong>50</strong></td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
+        <div class="tip">
+            <strong>拿分策略：</strong>Assignment 1 的 Q1 只有 Part A 前提交才能拿分，务必在 8 月 19 日前把 Q1 跑通并提交；Assignment 2 按 Level 逐级迭代，每级都先在公开 instances 上稳定跑通，再追求隐藏实例泛化。
+        </div>
+    </section>
 
+    <section class="section" id="a1">
+        <h2>③ Assignment 1 讲解：Flatland Challenge</h2>
+        <p class="lead">Flatland 是一个“会出故障的铁路调度”问题：地图由格子组成，每个格子都有自己的轨道类型，火车只能沿轨道方向前进。</p>
+
+        <h3>题目模型速览</h3>
+        <ul>
+            <li><strong>地图</strong>：1D 数组，每格存一个 int，表示 8 种轨道 tile 之一（具体编码见 <code>flatland/envs/rail_env.py</code> 的 <code>RailEnvTransitions</code>）。</li>
+            <li><strong>Agent 状态</strong>：<code>position</code>、<code>direction</code>（0=N, 1=E, 2=S, 3=W）、<code>target</code>、<code>deadline</code>、<code>malfunction_data</code>、<code>status</code>。</li>
+            <li><strong>动作</strong>：每个时间步 agent 按当前轨道允许的出口选择移动方向；仿真器按 tile transition 执行，不能沿不存在的轨道走。</li>
+            <li><strong>碰撞约束</strong>：任意时刻一个 cell 最多一个 agent；Q2 还要求新路径不能和已有路径发生<strong>顶点冲突</strong>或<strong>边冲突</strong>（相向交换位置）。</li>
+            <li><strong>Malfunction</strong>：Q3 中每个时间步有 10% 概率发生故障，持续 5–15 步；故障期间 agent 无法移动，需要重新规划。</li>
+        </ul>
+
+        <h3>三个问题分别在考什么</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>题目</th><th>任务</th><th>核心考点</th><th>分值</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="tag green">Q1</span> 单智能体</td>
+                        <td>在 <code>question1.py</code> 实现 <code>get_path</code>，为单个 agent 找从起点到目标的无碰撞路径</td>
+                        <td>把朝向放进状态、正确建模转移、A*/Dijkstra/BFS、启发式设计</td>
+                        <td>15</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag amber">Q2</span> 增量多智能体</td>
+                        <td>实现 <code>get_path</code>，按给定顺序逐个规划，保证新路径不与已有路径冲突；不可达返回空列表</td>
+                        <td>时间扩展状态 <code>(x, y, d, t)</code>、顶点冲突 + 边冲突检查、优先规划</td>
+                        <td>25</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag rose">Q3</span> 完整 MAPF</td>
+                        <td>实现 <code>get_path</code> 与 <code>replan</code>，支持故障重规划、deadline、所有 agent 同时运动</td>
+                        <td>联合规划/优先级规划、CBS/冲突消解、故障鲁棒性、在线重规划</td>
+                        <td>60</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag">Video</span> 视频</td>
+                        <td>5 分钟英文讲解 Q3 的算法设计、实验结果与讨论；3–5 页幻灯片；必须露脸</td>
+                        <td>讲清 motivation、method、results、discussion；视频结构与表达</td>
+                        <td>50</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
         <div class="note">
-            <p>以上为 2026 S2 官方作业说明、指南与评分标准，仅作学习参考。作业要求、截止时间与评分规则请以 Moodle 和任课老师的最新通知为准。</p>
+            <strong>重要：</strong>除代码外，Assignment 1 还有 <strong>mandatory short individual interview</strong>（个人答辩），教学团队会核实代码与算法理解；不要只看结果，要能解释每段代码为什么这样写。
         </div>
-    </div>
 
-    <a class="button" href="index.html">← 返回目录</a>
+        <h3>评分与平台规则要点</h3>
+        <ul>
+            <li>评分以 <strong>每个问题的最佳提交成绩</strong> 为准；可以多次提交，保留最高分。</li>
+            <li>只允许 Python；提交通过 contest server 的 GitHub 仓库 push + 平台提交完成；每个账号同时只有一个排队/运行中的提交。</li>
+            <li>评测环境对内存、CPU、时间均有限制；平台不能联网，不能改评测器或读取隐藏实例。</li>
+            <li>Q3 的评分关注 <strong>solved / score</strong>（越接近可行方案越好），并考虑计算时间；需要权衡“快”和“好”。</li>
+            <li>使用生成式 AI 工具需在视频最后用一页说明使用方式，并确保代码与设计是你自己理解的。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="a1-how">
+        <h2>④ Flatland 具体怎么做</h2>
+
+        <h3>Step 0：搭好环境并跑通样例</h3>
+        <ol class="steps">
+            <li>用和 Monash 绑定的 GitHub 账号登录 <code>fit5222.contest.pathfinding.ai</code>，在平台克隆/拉取自己的仓库。</li>
+            <li>所有命令都在仓库根目录下用 <code>uv run</code> 执行，不要手动激活 virtualenv。例如：
+                <pre><code>uv run python test_single_instance.py
+uv run python test_single_instance.py --help</code></pre>
+            </li>
+            <li>先用可视化/测试脚本跑一个公开实例，确认 <code>question1.py</code>、<code>question2.py</code>、<code>question3.py</code> 中要实现的函数签名与 agent 数据结构。</li>
+            <li>每次测试 Q3 前可临时把先前问题的代码精简或注释掉，避免前问 bug 影响后问调试；但最终提交前再恢复完整实现。</li>
+        </ol>
+
+        <h3>Q1：单智能体搜索怎么写</h3>
+        <p>核心是把问题建成图搜索。状态不是简单 <code>(x, y)</code>，而是 <code>(x, y, direction)</code>——因为同一个人站在同一格、朝不同方向，后续可走的轨道出口不同。</p>
+        <pre><code>state = (x, y, direction)
+# 从 state 生成后继：
+transitions = rail.get_transitions(x, y, direction)  # [N, E, S, W]
+for new_direction, possible in enumerate(transitions):
+    if possible:
+        nx, ny = get_new_position((x, y), new_direction)
+        successor = (nx, ny, new_direction)
+</code></pre>
+        <p>搜索算法建议：</p>
+        <ul>
+            <li><strong>Dijkstra / A*</strong>：状态数 = 格子数 × 4。</li>
+            <li><strong>启发式</strong>：用曼哈顿距离近似到目标的距离；若希望更强，可结合方向/轨道拓扑，但要保证 <code>h(n) &lt;= 实际剩余代价</code>，否则 A* 可能丢最优解。</li>
+            <li>到达目标：位置等于 <code>agent.target</code> 即可；若题目要求初始就朝正确方向/进入目标 cell，按 question1 脚本的实际判定为准。</li>
+            <li>路径是格子索引列表或位置列表，注意 <code>ray.get_new_position((row, col), direction)</code> 的索引方向。</li>
+        </ul>
+        <div class="warn">
+            <strong>常见坑：</strong>漏掉 direction 导致“到了路口却拐不过去”；把轨道 tile 的方向当成固定出口而忽略进入方向；启发式只算位置不算方向；目标在初始位置时返回空路径而不是原地等待。写完先用 <code>test_single_instance.py</code> 跑多个公开实例。
+        </div>
+
+        <h3>Q2：带时间维度的多智能体路径</h3>
+        <p>Q2 通常按给定顺序逐个 agent 规划：第 i 个 agent 必须避开前 i-1 个 agent 已固定路径在<strong>所有时刻</strong>的占用。把状态扩展为 <code>(x, y, direction, t)</code>，时间每走一步 +1。</p>
+        <ul>
+            <li>先按 Q1 的思路找“几何上最短/最快”的路径；如果在时间 t 与已有路径冲突，就把冲突作为约束继续搜索（时间扩展 A*）。</li>
+            <li><strong>待原地等待</strong>本身也消耗时间步：允许 successor 等于当前状态但 t+1，或者按题目允许的动作等待。</li>
+            <li>检查两类冲突：
+                <ul>
+                    <li>顶点冲突：<code>new_pos == reserved[other][t+1]</code>。</li>
+                    <li>边冲突：<code>new_pos == reserved[other][t] &amp;&amp; old_pos == reserved[other][t+1]</code>（迎面交换）。</li>
+                </ul>
+            </li>
+            <li>如果当前 agent 无论怎样规划都无解，按 specification 要求返回<strong>空列表</strong>，不要抛异常或返回非法路径。</li>
+            <li>已规划的路径要转成按时间索引的占用表，避免每个状态都遍历全部路径，降低搜索耗时。</li>
+        </ul>
+        <pre><code># 时间扩展 A* 状态示意
+# f(n) = g + h((x, y), (tx, ty))
+# 每次扩展：从 (x, y, d, t) 选择可走出口，(nx, ny, nd, t + 1)
+# 若 (nx, ny, nd, t + 1) 与已固定路径冲突，则剪枝
+</code></pre>
+        <div class="tip">
+            <strong>加分思路：</strong>对较短的已固定路径做“时间维度上限”处理（走过最后一个占用时刻后就不再冲突）；对旧路径按 <code>t</code> 存 set 而不是 list；如果公开实例很多 agent，优先用“优先级 + 过滤”策略并设好搜索上限，避免超时。
+        </div>
+
+        <h3>Q3：完整 MAPF + 故障重规划</h3>
+        <p>Q3 的 <code>get_path</code> 需要为所有 agent 生成一整套无冲突路径，<code>replan</code> 需要在运行中出现 malfunction 时基于当前状态重规划。</p>
+        <h4>1) 初始联合规划</h4>
+        <ul>
+            <li><strong>优先级规划</strong>：给 agent 排序（如 deadline 更紧、路径更长/更受限的优先），按顺序用 Q2 的时间扩展 A* 逐个规划，失败时尝试换顺序或局部重排。</li>
+            <li><strong>CBS（Conflict-Based Search）</strong>：低层单 agent 带约束的时空 A*，高层处理顶点/边冲突并分支加约束；适用于冲突较多的地图。</li>
+            <li><strong>联合状态搜索</strong>：小规模实例可行，但状态爆炸快，只建议作为 baseline 或局部修补。</li>
+            <li><strong>时间限制</strong>：设置 deadline 和 node expansion 上限；找不到完整解时，优先保证尽可能多的 agent 有合法路径且不崩溃。</li>
+        </ul>
+        <h4>2) 运行中重规划</h4>
+        <p>平台调用 <code>replan(...)</code> 时，会传入当前 timestep、已有路径、当前发生故障的 agent 以及需要重规划的 agent。重规划必须从<strong>当前真实状态</strong>出发，而不是从初始地图重新规划：</p>
+        <pre><code>def replan(self, current_timestep, existing_paths,
+           new_malfunction_agents, failed_agents):
+    # 1. 读取每个 agent 当前 position / direction / status / malfunction
+    # 2. 保留其他 agent 在 current_timestep 之后的路径
+    # 3. 优先为故障恢复后或需要重规划的 agent 找到可行绕行/延迟方案
+    # 4. 检查与保留路径的时空冲突，返回新的完整路径字典
+</code></pre>
+        <ul>
+            <li>故障 agent 在故障期间不能移动，需把等待步数计入时间线；恢复后再继续。</li>
+            <li>已到达目标的 agent 可以保留原有轨迹或停止等待。</li>
+            <li>如果重规划失败，尽量返回局部可行方案；绝不能返回与当前状态明显矛盾的路径。</li>
+            <li>关注 deadline / 迟到惩罚；对多个 agent 冲突时优先保证高价值/紧急 agent。</li>
+        </ul>
+
+        <h3>视频（50 分）怎么拿高分</h3>
+        <ul>
+            <li><strong>时长</strong>：5 分钟左右，最长不超过 5:30；录制 720p，文件名 <code>Lastname_StudentID_video.mp4</code>（按 spec 示例）。</li>
+            <li><strong>必须露脸</strong>：主讲人全程可见，可 corner inset 或切换 cutaway；用自己声音现场讲，不能后期配音。</li>
+            <li><strong>结构（3–5 页）</strong>：Motivation（为什么 MAPF + 故障难）→ Algorithm Design（状态、搜索、冲突、replan）→ Results（不同实例的 solved/score/time 对比）→ Discussion（局限、trade-off、可改进点）。</li>
+            <li><strong>证明理解</strong>：讲清楚为什么 Q1 状态要含方向、Q2 为什么查边冲突、Q3 replan 如何从当前状态出发；准备被 interview 追问。</li>
+            <li>结尾加一页 AI 使用声明（如使用）。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="a2">
+        <h2>⑤ Assignment 2 讲解：Too Many Chefs!</h2>
+        <p class="lead">这是一个用 PDDL 驱动的 Overcooked 厨房规划任务：你写 PDDL domain、problem generator 和 plan translator，平台用 Fast Downward 求解并执行你的计划。</p>
+
+        <h3>运行流程（先搞懂这条主链）</h3>
+        <pre><code>environment
+   │  DefaultProblemGenerator.to_pddl(env, controlled_agents)
+   ▼
+PDDL problem（domain + objects + init + goal）
+   │  Fast Downward (lama-first)
+   ▼
+PDDL plan（动作序列）
+   │  DefaultFromPDDL.from_pddl(steps)
+   ▼
+list[MutationWithLocation]
+   │  控制器/拦截器按 expected_* 字段校验
+   ▼
+厨房执行（可并行、可被拒绝、可触发 should_replan）
+</code></pre>
+        <div class="grid">
+            <div class="mini-card">
+                <h4>提交文件 1</h4>
+                <p><code>controllers/pddl/submission/overcooked.pddl</code><br>你的 PDDL domain：类型、谓词、动作。</p>
+            </div>
+            <div class="mini-card">
+                <h4>提交文件 2</h4>
+                <p><code>controllers/pddl/submission/problem_generator.py</code><br>把当前 kitchen 状态编码成 PDDL problem，并实现 <code>should_replan</code>。</p>
+            </div>
+            <div class="mini-card">
+                <h4>提交文件 3</h4>
+                <p><code>controllers/pddl/submission/from_pddl.py</code><br>把 PDDL 动作序列翻译成游戏 mutation。</p>
+            </div>
+            <div class="mini-card">
+                <h4>Level 4 独立提交</h4>
+                <p><code>controllers/open/submission/controller.py</code><br>2v2 实时控制器，可不用 PDDL。</p>
+            </div>
+        </div>
+
+        <h3>四个 Level 的递进</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Level</th><th>厨房特点</th><th>你要增加的能力</th><th>分值 / 评测</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Level 1</strong><br>I Can Cook</td>
+                        <td>1 个厨师；椰子汁、水果芭菲、汉堡等基础菜谱</td>
+                        <td>基本动作建模：拿食材、切/煮、组合、装盘、交付；单 agent PDDL 生成与翻译</td>
+                        <td>10 分 · 12 个隐藏实例<br>30s / 200 timesteps</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Level 2</strong><br>We Can Cook</td>
+                        <td>2–4 个厨师；寿司、鱼饭、炸鸡薯条；共享台面、分区厨房、空间受限</td>
+                        <td>多 chef 对象、可达性建模、分工、并行计划、重复订单与 <code>order_revision</code> 重规划</td>
+                        <td>15 分 · 12 个隐藏实例<br>60s / 500 timesteps</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Level 3</strong><br>Overcooked!</td>
+                        <td>最多 4 人；黑森林蛋糕；脏盘子/水槽、计时烹饪/烧焦、严格顺序、逐单揭示、deadline、脏厨房、非法配方、缺货</td>
+                        <td>盘子状态、计时站、烧焦/丢弃、严格上菜规则、部分目标 fallback、垃圾/厨具搬运</td>
+                        <td>25 分 · 12 个隐藏实例<br>90s / 1000 timesteps</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Level 4</strong><br>Open Kitchen Tournament</td>
+                        <td>可选 2v2 锦标赛；共享中间烹饪设备；全菜谱订单、计时烹饪</td>
+                        <td>在 200ms/次 <code>get_actions</code> 下做实时决策，与陌生队友协作</td>
+                        <td>最多 +5 bonus · Elo 排名</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p>此外还有 <strong>Presentation &amp; Q&amp;A（50 分）</strong>：10 分钟展示 + 问答。Rubric 分布：Domain Model 4、Deliberation 5、Discussion 5、Delivery 4、Q&amp;A 32（2 题 × 16 分）。</p>
+
+        <h3>计分规则（Levels 1–3）</h3>
+        <ul>
+            <li>每个隐藏实例运行在限制时间内，得分 = 已完成订单的 <strong>+1 进度分/有效步骤</strong> + 订单 reward（默认 <strong>+50</strong>，以厨房 scoring 配置为准）。</li>
+            <li>未完成的订单也能拿进度分；交付必须用干净的盘子并满足顺序/截止规则。</li>
+            <li>等级原始分按 <code>level mark = (scored / available) × level marks</code> 缩放。</li>
+            <li>每个等级取<strong>最好一次提交</strong>；Level 1–3 共享每 24 小时最多 25 次提交配额。</li>
+        </ul>
+        <div class="note">
+            <strong>官方评分器：</strong>Fast Downward 26.2 的 <code>lama-first</code> 配置，1GB 内存，PDDL 2.2 + action costs，headless 运行。它优先“快速找到可行计划”而非最短/最并行计划，所以你的目标函数/任务分配要自己考虑如何让计划更有效。
+        </div>
+    </section>
+
+    <section class="section" id="a2-how">
+        <h2>⑥ Too Many Chefs 具体怎么做</h2>
+
+        <h3>Step 1：吃透 mutation 与 expected_* 字段</h3>
+        <p>所有游戏动作都是 mutation：<code>MoveAgent</code>、<code>TurnAgent</code>、<code>TakeFromStorage</code>、<code>PickUp</code>、<code>Place</code>、<code>Combine</code>、<code>Cook</code>、<code>Deliver</code>、<code>Wash</code>、<code>Discard</code>。你的 <code>from_pddl.py</code> 要把 PDDL 动作名与参数映射成对应 mutation，并给 <code>expected_*</code> 填上动作执行时预期看到的状态。</p>
+        <ul>
+            <li>例如 <code>PickUp</code> 要指定位置和 <code>expected_item</code>；<code>Place</code> 要指定 <code>expected_item</code> / <code>expected_plate</code> 等；<code>Deliver</code> 要有 <code>expected_dish</code> 和 plate 相关字段；<code>Cook</code> 要处理 <code>expected_food</code> 与站位。</li>
+            <li>实现时先看 <code>simulator/mutations/</code> 下每个 mutation 的字段和 <code>apply</code> 逻辑，以及 <code>simulator/mutations/agent_mutation.py</code> 里 <code>expected_*</code> 的校验方式。</li>
+            <li>PDDL 只规划“先后关系”，而控制器会把每一步转成带位置、预期状态的 mutation；如果 expected 写错，动作会被判定为不可执行并卡住。</li>
+        </ul>
+
+        <h3>Step 2：写 Level 1 的最小可用 domain</h3>
+        <ol class="steps">
+            <li><strong>选对象表示</strong>：官方 Level 1 示例对“每种食物”用一个 PDDL object（不是每一块食材一个 object），先让同一类食材的计数和位置能表达清楚。</li>
+            <li><strong>定义谓词</strong>：至少能表达 chef 在哪、是否持有某物、某食物在哪个台面/设备、某台面是否空、是否已加工/组合、订单是否已交付。</li>
+            <li><strong>定义动作</strong>：移动/转向（可按 tile 邻接或简化抽象）、拿起/放下、切、煮、组合、装盘、交付，每条动作写清 precondition 与 effect。</li>
+            <li><strong>写 to_pddl</strong>：把当前厨房里的 chef、设备、食材、订单状态映射成 objects / init / goal。目标通常是“当前可见订单的菜已交付”。</li>
+            <li><strong>写 from_pddl</strong>：PDDL action name 用上 <code>action.name.lower()</code> 之类的统一映射，参数解析后构造 mutation；位置未知的可用对象上的位置或安全站位，但必须符合动作前提。</li>
+            <li><strong>本地验证</strong>：先跑公开 Level 1 小实例；若规划器返回 <code>solved=False</code>，打印生成的 PDDL 检查 init/goal 是否与实际 kitchen 一致；若执行卡住，逐个检查 mutation 的 <code>expected_*</code> 与站位。</li>
+        </ol>
+        <div class="warn">
+            <strong>常见失败：</strong>把“已切好的食材”和“原始食材”混成同一个 object；忘了在 effect 中更新台面占用；goal 写了不存在的菜；PDDL 参数顺序与 from_pddl 映射不一致；厨师被放在不可达的位置。
+        </div>
+
+        <h3>Step 3：升级到 Level 2（多厨师 + 分工）</h3>
+        <ul>
+            <li><strong>多 chef 建模</strong>：用 <code>Agent.id</code>（如 <code>Ada</code>）为每个厨师创建 PDDL object；每个 chef 有自己的位置、持有物、可达区域。</li>
+            <li><strong>可达性</strong>：使用 <code>simulator/mutations/move_agent.py</code> 的 <code>reachable_walkable_positions</code> 获取该 chef 能走到的地板格（注意该函数把其他厨师当墙；想忽略其他厨师时看 <code>is_walkable</code>）。确保所有生成的动作位置都在该 chef 可达/相邻范围内，否则 chef 会永远等待。</li>
+            <li><strong>共享台面</strong>：一个台面能被两个 chef 够到，常作为交接点：一个 place、另一个 pickup；确认厨房允许在空台面放物品，以及递东西的先后条件。</li>
+            <li><strong>重复订单</strong>：Level 2 可能有两份相同订单。官方示例生成相同的 goal 会被 ProblemBuilder 合并，导致只做一道；解决思路：让每道订单对应不同 goal/对象，或完成一份后通过 <code>order_revision</code> 触发 replan。</li>
+            <li><strong>重规划钩子</strong>：<code>OvercookedState.order_revision</code> 在订单交付/过期时递增；在 <code>should_replan(environment)</code> 中比较上次记录的 revision 与当前值即可低成本触发重规划。</li>
+            <li><strong>并行分配</strong>：<code>lama-first</code> 不优化并行，可能一个厨师干全部活；可以把订单/食材拆分给不同厨师（限制各自可用的工位或任务），或者 planning 后重排步骤，让时间步更少。用结果里的 timesteps 对比是否改进。</li>
+        </ul>
+        <pre><code># should_replan 的典型结构
+def should_replan(self, environment):
+    # 订单变化 / 关键状态变化时触发
+    return self.last_order_revision != environment.order_revision
+</code></pre>
+
+        <h3>Step 4：Level 3 的难点逐个击破</h3>
+        <h4>A. 黑森林蛋糕与可移动厨具</h4>
+        <ul>
+            <li>鸡蛋、面粉、奶油两两组合成 batter ingredients（任意顺序），搅拌碗 + 混合器 → batter，烤箱 → cake，再加切碎的巧克力和樱桃。</li>
+            <li><code>mixing bowl</code>、pan、pot 属于可携带 cookware（<code>Equipment.portable</code>），但只能在对应 base 上工作（<code>Equipment.requires</code>，如搅拌碗只配 mixer）。规划中要包含拿起、搬运、放回 base 的动作。</li>
+            <li>如果某个 chef 手上还拿着 cookware，控制器会推迟 replan 直到放下；plan 结尾不能留下厨师手持 cookware，否则运行会直接结束。</li>
+        </ul>
+        <h4>B. 洗盘子（Washing up）</h4>
+        <ul>
+            <li>盘子有三种状态：干净、脏、在 dispenser 栈里；<code>PlateDispenser.plate_count</code> / <code>dirty_plate_count</code>、<code>dispenses_dirty</code> 决定下一个拿到的盘子是否脏。</li>
+            <li>交付后的盘子会返回第一个 dispenser（若 <code>returns_dirty</code> 则为脏盘）；脏盘（<code>Plate.dirty</code>）不能装食物，必须由拿着它的厨师在 sink 上执行 <code>Wash</code>。</li>
+            <li>PDDL 中把 clean plate / dirty plate 建成不同状态/对象，并把 dispenser / sink 建模成可交互位置；规划“取盘 → 装盘 → 交付 →（若脏）洗盘”的循环。</li>
+        </ul>
+        <h4>C. 计时烹饪与烧焦（Timed cooking）</h4>
+        <ul>
+            <li><code>rules.timed_cooking</code> 下，每个 station 的 <code>Equipment</code> 有 <code>cook_time</code> 和 <code>cooks_by_itself</code>。炉灶/烤箱/炸锅/锅通常自动计时；切菜板例外，需要厨师每步按一次 <code>Cook</code>。</li>
+            <li>自动站：把食物放入后离开，在恰好熟时/之前回来取；在 PDDL 中 <code>Cook</code> 对自动站非法，要按 <code>cook_presses_left(environment, station)</code> 计算需要按几次；<code>advance_cooking.py</code> 的 <code>cooking_output</code> 可判断即将变成什么。</li>
+            <li>时机问题：经典 PDDL 没有时钟，计划里“把肉放进锅后去干很久的活”可能导致烧焦。应让计划尽量紧凑，或在取餐时才放入/安排近邻动作；若规则允许烧焦，也需要建 burnt food 状态并规划丢弃/重做。</li>
+            <li>从自动站取熟食时，在 mutation 的 <code>expected_*</code> 里写明“期待取到的是熟食”，这样如果还没熟，动作会被拦截等待（而不是提前取出生食材）。</li>
+        </ul>
+        <h4>D. 订单规则（Order rules）</h4>
+        <p>规则在 <code>OvercookedState.order_queue</code>（<code>OrderQueue</code>）里：<code>strict_ordering</code>、<code>order_reveal</code>、每条 <code>OrderEntry</code> 的 <code>name</code>、<code>reward</code>、<code>time_limit</code>、<code>revealed_at</code>。过期时间是 <code>revealed_at + time_limit</code>；<code>accepts(dish, timestep)</code> 决定交付台是否收这道菜。</p>
+        <ul>
+            <li><strong>strict_ordering</strong>：必须按顺序上菜；<code>Deliver</code> 在其他菜时是非法的，提前做后续菜会占着盘子/设备，要算好节奏。</li>
+            <li><strong>sequential reveal</strong>：一次只看得到当前订单，后续才出现。PDDL 只对当前可见订单规划，等订单揭示后触发 replan。</li>
+            <li><strong>time limit / reward</strong>：过期订单不给分；优先做即将过期或高分订单。不要把过期订单写入 goal。</li>
+            <li><strong>已有订单验证</strong>：生成 goal 前检查每道订单是否可完成（食材有 storage 或足够散落数量且可达），不要把注定做不出的订单写进 goal，否则 Fast Downward 可能直接返回无解。</li>
+        </ul>
+        <h4>E. 脏厨房、非法菜谱、缺货</h4>
+        <ul>
+            <li><strong>脏厨房</strong>：初始时厨师可能已拿着东西、台面上有没人点的食物、cookware 不在 base。problem generator 必须完整描述当前状态；挡路的食物可移到空台面（如果是生的）或丢进 bin（<code>Discard</code> 目标指向 Bin 的 tile）。</li>
+            <li><strong>allow_illegal_recipes</strong>：任意两种食物可组合、任意烹饪站都接受食材，但配方外的结果会变成 <code>dubious_food</code> 或 <code>rock_hard_food</code>，不能交付，要丢进 bin；生成器要能描述这些意外食物（kitchen 只有在 <code>food_definitions</code> 声明时才会列出它们）。</li>
+            <li><strong>缺货</strong>：某食材没有 storage 且散落数量不足时，部分订单无法完成；过滤掉这些订单，只规划能做的，确保仍能得分。</li>
+        </ul>
+        <h4>F. 无解时的 fallback</h4>
+        <p>Fast Downward 对单个问题约 15 秒超时会放弃并返回无解。除了过滤不可完成订单，还可以：<strong>一次只规划少量/一个订单</strong>，完成后再 replan；或只规划当前最紧急订单；确保任何情况下都能返回一份部分计划，而不是整个 run 直接 <code>gave_up</code>。</p>
+
+        <h3>Step 5：Level 4（可选 bonus）</h3>
+        <ul>
+            <li>独立实现 <code>controllers/open/submission/controller.py</code> 中的 <code>OpenController.get_actions</code>；每次调用限时 <strong>200 ms</strong>，整局 300 timesteps，2v2，双方共享中间烹饪设备但各自有 storage/counter 和分数。</li>
+            <li>可用搜索/启发式/PDDL/学习等任意方法，但只能用 starter 安装的包，禁止联网；队伍由系统按 Elo 匹配，不能与队友通信。</li>
+            <li>平台每次会传完整厨房状态；<code>self.controllable_agents(environment)</code> 找到自己控制的 chef，<code>Agent.team</code> 判断敌我；队友的位置和 <code>held_item_id</code> 可用来避免撞车或接手它没在做的工作。</li>
+            <li>稳健第一：在 <code>get_actions</code> 里 catch 所有异常，出错就返回空动作；不要控制别人的 chef；注意 PDDL 启动耗时，小问题+便宜 fallback 更实际。</li>
+            <li>本地用 <code>uv run cook match --seat . --seat . --seat example --seat example --replay-dir replays</code> 练习，再 <code>uv run cook replay --recording-path ...</code> 看回放找崩点。</li>
+        </ul>
+
+        <h3>Presentation &amp; Q&amp;A（50 分）准备什么</h3>
+        <ul>
+            <li>10 分钟展示 + 问答，内容围绕：你的 domain 如何建模对象/谓词/动作；<code>to_pddl</code> 如何生成 goals 和 init；<code>from_pddl</code> 如何处理 <code>expected_*</code> 与并行；何时放弃原计划（<code>should_replan</code>）；结果与局限。</li>
+            <li>Q&amp;A 占 32/50，重点准备：PDDL 动作参数/precondition/effect 举例、为什么某规则需要 replan、遇到无解/超时怎么办、Level 2 可及性与 Level 3 计时/顺序/盘子的处理。</li>
+            <li>提前做 2–3 页备份幻灯片，放失败案例与改进数据，展示你对问题的理解深度。</li>
+        </ul>
+    </section>
+
+    <section class="section" id="checklist">
+        <h2>⑦ 提交与保分清单</h2>
+        <h3>Assignment 1</h3>
+        <ul>
+            <li>在 <strong>Wed 19 Aug 2026 11:55 PM</strong> 前把 Q1 提交到 Part A 平台（只有这个时间前提交才计 Q1 的 15 分）。</li>
+            <li>在 <strong>Fri 11 Sep 2026 11:55 PM</strong> 前完成 Q2、Q3 与视频提交；确认平台显示提交成功并记录最佳分数。</li>
+            <li>视频确保：露脸、本人讲解、5 分钟以内、有 AI 使用声明（如使用）；文件名按 <code>Lastname_StudentID_video.mp4</code>。</li>
+            <li>准备 short interview：能现场解释 Q1/Q2/Q3 的算法和复杂度。</li>
+            <li>不碰隐藏实例/评测器，不共享代码，不修改平台文件。</li>
+        </ul>
+        <h3>Assignment 2</h3>
+        <ul>
+            <li>提交目录正确：Levels 1–3 只认 <code>controllers/pddl/submission/</code>；Level 4 只认 <code>controllers/open/submission/</code>。平台会用一份全新 starter code + 你的提交文件夹评测，其他目录的修改不算。</li>
+            <li>提交前本地跑公开实例 + 自制变体（布局、chef 数、订单、时间规则）；确认没有硬编码实例，能泛化。</li>
+            <li>注意提交配额：每 24 小时最多 25 次，且只能有一个排队/运行；保留最好一次成绩。</li>
+            <li>Presentation 前准备好与自己代码相关的问题；Level 4 提交前确认能 import、不会异常、不超时。</li>
+        </ul>
+        <div class="danger">
+            <strong>学术诚信：</strong>两个作业的代码都必须是你自己的作品，不能分享或提交别人代码。平台昵称、报错探测、读取隐藏评测数据、绕过时间/内存/控制限制等均属违规，可能导致扣分或挂科。发现平台漏洞应私信教学团队，而不是利用。
+        </div>
+    </section>
+
+    <section class="section" id="resources">
+        <h2>⑧ 官方资料</h2>
+        <div class="resource-group">
+            <h3>Assignment 1 · Flatland Challenge</h3>
+            <ul>
+                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment1_Flatland_Challenge_Specification.pdf">Flatland Challenge Specification</a></li>
+                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment1_Introduction_to_Flatland.pdf">Introduction to Flatland</a></li>
+                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment1_Contest_Server_Setup.pdf">Contest Server Setup</a></li>
+                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment1_Video_Presentation_Rubric.pdf">Video Presentation Rubric</a></li>
+            </ul>
+        </div>
+        <div class="resource-group">
+            <h3>Assignment 2 · Too Many Chefs</h3>
+            <ul>
+                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment2_Too_Many_Chefs_Specification.pdf">Too Many Chefs Specification</a></li>
+                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment2_Kitchen_Guide.pdf">Kitchen Guide（建模与规则细节，重点读）</a></li>
+                <li><a href="作业文件/2026-S2/FIT5222/FIT5222_Assignment2_Presentation_Rubric.pdf">Presentation Rubric</a></li>
+            </ul>
+        </div>
+        <div class="note">
+            具体评分细则、Moodle 提交链接、平台地址和任何更新，以课程 Moodle 与教学团队通知为准。考试/作业前建议先读一遍原始 spec，再对照本页清单检查。
+        </div>
+        <a class="button" href="index.html">← 返回目录</a>
+    </section>
 
     <footer>
-        <p>Monash AI 课程指南 · FIT5222</p>
+        Monash AI 课程指南 · FIT5222
     </footer>
 </body>
 </html>
