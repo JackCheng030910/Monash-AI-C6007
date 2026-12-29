@@ -9,9 +9,24 @@
 - `fit9132.html`：FIT9132 Introduction to Database 课程指南。
 - `MAT9004.html`：MAT9004 Math for AI and DS 课程指南。
 - `fit5125.html`：FIT5125 IT Research 课程指南。
+- `fit5047.html`：FIT5047 Fundamentals of Artificial Intelligence 课程指南（含 2026 S2 作业资料索引）。
+- `fit5215.html`：FIT5215 Deep Learning 课程指南（含 2026 S2 官方编程模板索引）。
+- `fit5222.html`：FIT5222 Planning and Automated Reasoning 课程资料页（Flatland 与 Too Many Chefs 作业资料）。
+- `fit9137.html`：FIT9137 Introduction to Computer Architecture and Networks 课程资料页（Assessment 1/3 与提交检查清单）。
 - `如何申请PhD.html`：PhD 申请准备与风险评估。
 - `如何找实习.html`：实习准备、项目、简历与学习路径建议。
 - `image.png`：项目中使用的图片资源。
+
+## 作业资料
+
+2026 S2 的课程作业说明、评分标准、官方模板与配套文件按课程归档在 `作业文件/2026-S2/` 下：
+
+- `作业文件/2026-S2/FIT5047/`：Assignment 1（Pac-Man Search）说明、环境指南、评分标准与 evaluator，Assignment 3（Bayesian Networks）说明与模板，Assessment 4（ML Laboratory）说明与数据集，以及 Advanced KRR Assignment。
+- `作业文件/2026-S2/FIT5215/`：Assignment 1 官方模板，以及 Assignment 2 的 Main / RNNs / Transformers 三个官方模板（均为 Colab 导出的 `.py` 文件）。
+- `作业文件/2026-S2/FIT5222/`：Assignment 1（Flatland Challenge）与 Assignment 2（Too Many Chefs）的说明、指南与 presentation rubric。
+- `作业文件/2026-S2/FIT9137/`：Assessment 1（Computer Architecture）、Assessment 3（Network Configuration）与提交检查清单。
+
+> 作业资料仅作学习参考，具体要求、截止时间与评分规则请以 Moodle 和任课老师的最新通知为准。
 
 ## 如何查看
 
