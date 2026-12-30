@@ -183,7 +183,38 @@
             h1 { font-size: 1.55rem; }
             h2 { font-size: 1.18rem; }
         }
+
+        .algo-box {
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin: 18px 0;
+            background: #fbfdff;
+        }
+        .algo-box h4 { margin: 0 0 6px; }
+        .algo-box .algo-meta { font-size: 0.86rem; color: var(--muted); margin: 2px 0 8px; }
+        .formula {
+            background: #f8fafc;
+            border: 1px dashed var(--line);
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin: 12px 0;
+            overflow-x: auto;
+        }
     </style>
+
+    <!-- MathJax 公式配置与加载 -->
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
 </head>
 <body>
     <header class="hero">
@@ -201,13 +232,15 @@
     <nav class="toc" aria-label="目录">
         <a href="#course">① 课程内容总览</a>
         <a href="#assessment">② 评估与提交</a>
-        <a href="#a1">③ Assessment 1 讲解</a>
-        <a href="#q1">④ Q1 内存管理逐步算</a>
-        <a href="#q2">⑤ Q2 MARIE 逐步做</a>
-        <a href="#a3">⑥ Assessment 3 讲解</a>
-        <a href="#taskA">⑦ Task A / B / C 攻略</a>
-        <a href="#checklist">⑧ 报告与提交清单</a>
-        <a href="#resources">⑨ 官方资料</a>
+        <a href="#fundamentals">③ 公式与算法逐个讲</a>
+        <a href="#a1">④ Assessment 1 讲解</a>
+        <a href="#q1">⑤ Q1 内存管理逐步算</a>
+        <a href="#q2">⑥ Q2 MARIE 逐步做</a>
+        <a href="#net-algo">⑦ 网络算法逐个讲</a>
+        <a href="#a3">⑧ Assessment 3 讲解</a>
+        <a href="#taskA">Task A / B / C 攻略</a>
+        <a href="#checklist">⑨ 报告与提交清单</a>
+        <a href="#resources">⑩ 官方资料</a>
     </nav>
 
     <div class="note">
@@ -276,8 +309,154 @@
         </div>
     </section>
 
+    <section class="section" id="fundamentals">
+        <h2>③ 公式与算法逐个讲：进制、分页、碎片与 MARIE 指令周期</h2>
+        <p class="lead">Assessment 1 不是“算几个数”这么简单：它考的是地址翻译、内存分配和 CPU 取指执行的完整链路。下面把每个公式/算法单独拿出来推一遍，再对照 Q1、Q2 的每一步。</p>
+
+        <h3>3.1 进制转换算法（报告里必须写出过程）</h3>
+        <p>计算机按二进制存储，但题目和 MARIE 常用十六进制压缩显示。转换规则：</p>
+        <div class="formula">
+            $$\text{1 hex digit} = 4 \text{ bits},\qquad
+            \text{1 byte} = 8 \text{ bits} = 2 \text{ hex digits}$$
+        </div>
+        <ul>
+            <li><strong>Hex → Binary：</strong>把每个十六进制位展开成 4 位：<code>0=0000, 1=0001, ..., A=1010, ..., F=1111</code>。例如 <code>0x42FF</code> → <code>0100 0010 1111 1111</code>。</li>
+            <li><strong>Binary → Decimal：</strong>按权展开：$N=\sum_{i} b_i 2^i$。例如 <code>0100 0010 1111 1111</code> → $2^{14}+2^9+2^8+2^7+2^6+2^5+2^4+2^3+2^2+2^1+2^0=17151$。</li>
+            <li><strong>Decimal → Hex/Binary：</strong>反复除以 2（或 16）取余数，逆序读出；也可以先写成 $q\cdot 2^k + r$ 的形式，例如 $17151=4\cdot4096+767$，直接看出页号 4、偏移 767。</li>
+            <li><strong>补码（Two's complement）：</strong>16 位数若最高位为 1 表示负数；求 $-x$ 的补码 = 按位取反再加 1。MARIE 算术按 16 位进行，理解符号位对负数和乘法有帮助。</li>
+        </ul>
+
+        <h3>3.2 分页地址翻译算法（Q1 的主线）</h3>
+        <p>设页/帧大小为 $S=2^p$ 字节，逻辑地址有 $L$ 位，物理地址有 $P$ 位。因为按字节寻址：</p>
+        <div class="formula">
+            $$\text{offset bits }p=\log_2 S,\qquad
+            \text{logical page bits}=L-p,\qquad
+            \text{physical frame bits}=P-p$$
+        </div>
+        <p>一个逻辑地址被拆成“页号 + 页内偏移”，查页表得到物理帧号后，拼成物理地址：</p>
+        <div class="formula">
+            $$\text{logical address}=\underbrace{\text{page number}}_{L-p\text{ bits}}\ \underbrace{\text{offset}}_{p\text{ bits}}$$
+            $$\text{physical address}=\underbrace{\text{frame number}}_{P-p\text{ bits}}\ \underbrace{\text{offset}}_{p\text{ bits}}$$
+            $$\text{PA}=\text{frame}\times S+\text{offset}$$
+        </div>
+        <p><strong>算法步骤（考试就按这个顺序写）：</strong></p>
+        <ol class="steps">
+            <li>求 offset 位数 $p=\log_2(\text{page size})$。4KB = 4096 = $2^{12}$，所以 $p=12$。</li>
+            <li>求页号位数和最大页数：逻辑地址 16 位 → 页号 4 位 → 最多 $2^4=16$ 页；物理地址 32 位 → 帧号 20 位 → 最多 $2^{20}$ 帧。</li>
+            <li>进程需要多少页：$\text{pages}=\lceil \text{size}/S\rceil$。17152 B → $\lceil17152/4096\rceil=5$ 页（前 4 页满，最后一页 768 B）。</li>
+            <li>最后一个字节的逻辑地址 = 进程大小 − 1（地址从 0 开始）。17151 = 页 4 + 偏移 767，即 16 位逻辑地址 <code>0x42FF</code>。</li>
+            <li>按题目规则填页表：先根据 StudentID 算 X/Y，释放对应进程的帧，再按题目要求把空闲帧分给 Page 0–4。</li>
+            <li>最后一个字节的物理地址 = Page 4 对应帧号 × 4096 + 767。写成 32 位：高 20 位帧号 + 低 12 位偏移 <code>0x2FF</code>。</li>
+        </ol>
+        <div class="formula">
+            $$\text{Example: } \text{logical}=0x42FF=(4,0x2FF),\quad
+            \text{PA}=(F_4\ll 12)+0x2FF$$
+        </div>
+        <p>注意：这里的 $F_4$ 只是占位符，必须换成你自己页表里 Page 4 的实际帧号；如果前面的 X/Y 或分配顺序错了，后面会连带丢分。</p>
+
+        <h3>3.3 内存碎片与分区算法（Q1 e/f）</h3>
+        <div class="algo-box">
+            <h4>分页的内部碎片</h4>
+            <p>分页按页分配，最后一页通常用不满；只浪费在最后一页内部：</p>
+            <div class="formula">
+                $$\text{internal fragmentation}=\lceil \text{size}/S\rceil \times S-\text{size}$$
+            </div>
+            <p>例如：$5\times4096-17152=20480-17152=3328$ B，也就是最后一页 $4096-768=3328$ B。分页没有外部碎片（所有帧等大），但有小量内部碎片。</p>
+        </div>
+        <div class="algo-box">
+            <h4>固定分区（Fixed Partitioning）的内部碎片</h4>
+            <p>固定分区把内存分成固定大小的大块，一个进程必须整个放进一个分区，不能用其他分区的剩余空间。因此：</p>
+            <div class="formula">
+                $$\text{internal fragmentation}=\text{partition size}-\text{process size}$$
+            </div>
+            <p>若分区大小 2MB = $2\times1024\times1024=2,097,152$ B，进程 17152 B，则碎片 $=2,097,152-17,152=2,080,000$ B。对比分页的 3328 B，可以看出固定分区浪费严重得多；同时固定分区还会因为分区剩余空间无法合并而产生外部碎片/装不下新进程的问题。</p>
+        </div>
+        <div class="formula">
+            $$\text{max logical memory}=2^{\text{logical bits}}\text{ B},\qquad
+            \text{physical memory}=2^{\text{physical bits}}\text{ B}$$
+        </div>
+        <p>16 位逻辑地址按字节寻址 → $2^{16}=65,536$ B = 64KB；32 位物理地址 → $2^{32}$ B = 4GiB。</p>
+
+        <h3>3.4 CPU 指令周期与微操作（Q2d 的主线）</h3>
+        <p>Von Neumann 架构的核心是“程序和数据都放在同一内存”。每次执行一条指令都经历<strong>取指（Fetch）→ 译码（Decode）→ 执行（Execute）</strong>。MARIE 的主要寄存器：</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>寄存器</th><th>全称</th><th>作用</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>PC</strong></td><td>Program Counter</td><td>存下一条要取指令的地址（12 位）</td></tr>
+                    <tr><td><strong>MAR</strong></td><td>Memory Address Register</td><td>存当前要读写的内存地址</td></tr>
+                    <tr><td><strong>MBR</strong></td><td>Memory Buffer Register</td><td>存从内存读出或要写回内存的数据/指令</td></tr>
+                    <tr><td><strong>IR</strong></td><td>Instruction Register</td><td>存当前指令（opcode + 地址）</td></tr>
+                    <tr><td><strong>AC</strong></td><td>Accumulator</td><td>算术逻辑运算的累加器（16 位）</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>MARIE 每条指令 16 位：高 4 位是 opcode，低 12 位是地址/条件码/0。取指阶段是固定的，常见 RTL 如下（具体 T 编号以你实验环境的 Data Path / RTL log 为准）：</p>
+        <div class="formula">
+            $$T_0:\ \text{MAR}\leftarrow \text{PC}$$
+            $$T_1:\ \text{MBR}\leftarrow M[\text{MAR}],\quad \text{PC}\leftarrow \text{PC}+1$$
+            $$T_2:\ \text{IR}\leftarrow \text{MBR}$$
+            $$T_3:\ \text{Decode(IR.opcode)}$$
+        </div>
+        <p>执行阶段取决于 opcode。例如 <code>LOAD X</code> 要把 X 的内容放进 AC：先让 $ \text{MAR}\leftarrow X$，再把 $M[\text{MAR}]$ 读到 MBR，最后 $ \text{AC}\leftarrow \text{MBR}$。<code>STORE X</code> 则相反：$ \text{MAR}\leftarrow X$，$ \text{MBR}\leftarrow \text{AC}$，写回 $M[\text{MAR}]$。在 Data Path 视图里，每一步观察哪条总线/寄存器被选中，和 RTL log 一一对应，这就是 Q2d 要讲的内容。</p>
+
+        <h3>3.5 MARIE 汇编常用算法模板</h3>
+        <div class="algo-box">
+            <h4>算法 A · 条件与分支：SKIPCOND</h4>
+            <p>MARIE 没有条件跳转指令，用 <code>SKIPCOND</code> 检查 AC：<code>400</code> = AC 为 0 时跳过下一条；<code>800</code> = AC &lt; 0 时跳过下一条；<code>000</code> = AC &gt; 0 时跳过下一条。通常紧跟一条 <code>JUMP</code>：</p>
+<pre><code>        LOAD X
+        SUBT Y
+        SKIPCOND 800      / 若 X - Y &lt; 0 则跳过下一条 JUMP
+        JUMP X_GE_Y       / 到这里说明 X &gt;= Y
+        / X &lt; Y 分支</code></pre>
+            <p>记忆方法：<strong>SKIPCOND 跳过的是“紧接着的下一条指令”</strong>，不是跳到某个 label；如果要跳到 label，就用它的下一条 <code>JUMP</code> 实现。</p>
+        </div>
+        <div class="algo-box">
+            <h4>算法 B · 绝对值：负数变正</h4>
+            <p>如果 X 已经是正数/0，直接保留；如果 X 是负数，用 $0-X$ 取正：</p>
+<pre><code>        LOAD X
+        SKIPCOND 800      / X &lt; 0 ?
+        JUMP X_POS        / 不是负数就跳过取反
+        CLEAR
+        SUBT X            / AC = 0 - X
+        STORE X
+X_POS,  ...</code></pre>
+            <p>注意不能直接写 <code>SUBT X</code> 而不先 <code>CLEAR</code>，否则 AC 里还是原来的 X，结果变成 0 而不是 |X|。</p>
+        </div>
+        <div class="algo-box">
+            <h4>算法 C · 比较并输出较大值</h4>
+            <p>输入（或读取）两个数 A、B，计算 AC = A − B，根据符号分支：若 A−B &lt; 0，则较大者是 B，否则是 A。最后 <code>OUTPUT</code>、<code>HALT</code>。分支出口记得用 <code>JUMP</code> 汇合，避免执行到另一分支或数据区。</p>
+        </div>
+        <div class="algo-box">
+            <h4>算法 D · 用重复加法实现乘法</h4>
+            <p>MARIE 没有乘法指令。对非负整数 $a\times b$，可令 Result=0、Counter=b，每次循环 Result += a，Counter -= 1，直到 Counter=0：</p>
+            <div class="formula">
+                $$a\times b=\underbrace{a+a+\cdots+a}_{b\text{ times}},\qquad O(b)\text{ 次循环}$$
+            </div>
+<pre><code>        LOAD ZERO
+        STORE RESULT
+        LOAD B
+        STORE COUNTER
+LOOP,   LOAD COUNTER
+        SKIPCOND 400      / Counter == 0 则结束
+        JUMP BODY
+        JUMP DONE
+BODY,   LOAD RESULT
+        ADD A
+        STORE RESULT
+        LOAD COUNTER
+        SUBT ONE
+        STORE COUNTER
+        JUMP LOOP
+DONE,   LOAD RESULT
+        OUTPUT
+        HALT</code></pre>
+            <p>若题目要求处理负数，先记录两个乘数的符号：同号结果为正，异号为负；用上面的绝对值算法把 a、b 变成正数做循环，最后对结果取反。还要考虑 0 的情况（循环自然不执行，结果为 0）。</p>
+        </div>
+    </section>
+
     <section class="section" id="a1">
-        <h2>③ Assessment 1 讲解：Memory Management + MARIE</h2>
+        <h2>④ Assessment 1 讲解：Memory Management + MARIE</h2>
         <p class="lead">Assessment 1 满分约 100 分，两个大题各 50 分：Q1 是分页/地址/碎片计算，Q2 是 MARIE 程序还原、运行演示和改写。</p>
 
         <div class="table-wrap">
@@ -319,7 +498,7 @@
     </section>
 
     <section class="section" id="q1">
-        <h2>④ Q1 内存管理：一步一步怎么算</h2>
+        <h2>⑤ Q1 内存管理：一步一步怎么算</h2>
         <p class="lead">这题最容易在两处直接丢光分：① X/Y 算错；② 页表/地址的进制和偏移写错。先把题目给的常数整理清楚。</p>
 
         <div class="grid">
@@ -399,7 +578,7 @@ physical address = (F &lt;&lt; 12) + 0x2FF
     </section>
 
     <section class="section" id="q2">
-        <h2>⑤ Q2 MARIE：还原、演示与改写</h2>
+        <h2>⑥ Q2 MARIE：还原、演示与改写</h2>
         <p class="lead">MARIE（Machine Architecture that is Really Intuitive and Easy）是课程里的教学用 CPU：16 位指令/数据、1 个累加器 AC、4 个寄存器、4096 字内存。Q2 考的是你能不能从机器码还原程序，并理解每条指令在数据通路中怎么走。</p>
 
         <h3>MARIE 指令速查（答题前对照课件）</h3>
@@ -508,8 +687,136 @@ Done:
         </div>
     </section>
 
+    <section class="section" id="net-algo">
+        <h2>⑦ 网络算法逐个讲：子网、路由、DHCP 与防火墙</h2>
+        <p class="lead">Assessment 3 的三个 Task 对应四种“算法”：CIDR/子网计算、静态路由选择、DHCP 地址分配、状态防火墙规则匹配。下面逐个讲清公式和判断顺序，再回到 CORE 的配置。</p>
+
+        <h3>6.1 IPv4 / CIDR 子网算法</h3>
+        <p>IPv4 地址 32 位，写成点分十进制（如 192.168.10.25）。子网掩码 <code>/p</code> 表示前 $p$ 位是网络前缀，剩下 $32-p$ 位是主机位。核心公式：</p>
+        <div class="formula">
+            $$\text{block size}=2^{32-p},\qquad
+            \text{usable hosts}=2^{32-p}-2\quad(\text{去掉网络地址和广播地址})$$
+            $$\text{network}=\text{IP}\ \&\ \text{mask},\qquad
+            \text{broadcast}=\text{network}\ \mid\ \sim\text{mask}$$
+        </div>
+        <p>如果从一个大网中借 $b$ 位主机位来划分子网，则可划出 $2^b$ 个子网，每个子网可用主机数变为 $2^{32-p-b}-2$。</p>
+        <div class="algo-box">
+            <h4>算法 1 · 等长子网划分</h4>
+            <ol class="steps">
+                <li>写出原网段和掩码，例如 192.168.10.0/24（块大小 256）。</li>
+                <li>若要分成 4 个子网，需要借 $b=2$ 位，新前缀 $p=24+2=26$，块大小 $2^{32-26}=64$。</li>
+                <li>子网边界按块大小对齐：网络地址是 0、64、128、192；每个子网范围 = 网络地址到广播地址（下一个子网前一个地址）。</li>
+                <li>每个子网可用主机 = $64-2=62$；掩码 = 255.255.255.192（/26）。</li>
+            </ol>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>子网</th><th>网络地址</th><th>可用主机范围</th><th>广播地址</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>192.168.10.0/26</td><td>.1 – .62</td><td>.63</td></tr>
+                        <tr><td>2</td><td>192.168.10.64/26</td><td>.65 – .126</td><td>.127</td></tr>
+                        <tr><td>3</td><td>192.168.10.128/26</td><td>.129 – .190</td><td>.191</td></tr>
+                        <tr><td>4</td><td>192.168.10.192/26</td><td>.193 – .254</td><td>.255</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="algo-box">
+            <h4>算法 2 · VLSM（变长子网）</h4>
+            <p>不同子网需求不同时，先按<strong>主机数从大到小</strong>排序，给每个需求选“能容纳它的最小块”：$2^k\ge \text{hosts}+2$，然后分配下一个对齐的空闲块。这样避免先分掉大块导致后面大子网无处安放。</p>
+        </div>
+        <p><strong>最长前缀匹配（Longest Prefix Match）：</strong>路由器收到包时，在所有匹配目的地址的路由中，选前缀最长（$p$ 最大）的那条；<code>0.0.0.0/0</code> 是默认路由，只有没有更具体匹配时才使用。配置静态路由前先算清每个目的子网的前缀和下一跳。</p>
+
+        <h3>6.2 静态路由选择算法</h3>
+        <p>Task A 要在 Talos 内选“最优路径”，并在报告里用 hop 数、传播延迟与链路带宽做数值解释。对一条路径 $P$，若数据包大小为 $L$、链路 $e$ 的速率为 $R_e$、传播延迟为 $d_e$：</p>
+        <div class="formula">
+            $$T_{\text{trans}}(e)=\frac{L}{R_e},\qquad
+            T_{\text{prop}}(e)=d_e$$
+            $$T_{\text{path}}(P)=\sum_{e\in P}\left(\frac{L}{R_e}+d_e\right)+T_{\text{proc}}\cdot |P|$$
+        </div>
+        <p>比较候选路径时，把单位统一（例如 Mbps 转 bps、ms/µs 转秒、KB 转 bit），再代入计算。注意“最高 bandwidth”路径与“最低 delay”路径不一定是同一条：带宽高但跳数多/传播延迟大可能更慢，报告里要把这个 trade-off 写清楚，并根据题目要求选择最优。</p>
+        <div class="algo-box">
+            <h4>算法 3 · 静态路由表构建</h4>
+            <ol class="steps">
+                <li><strong>列出所有目的子网：</strong>把拓扑中每个局域网/服务器子网写成 CIDR 前缀，并标出边界路由器。</li>
+                <li><strong>为每个目的前缀找候选路径：</strong>在拓扑图上枚举或跑最短路径算法（Dijkstra/所有路径枚举），按题目要求的最优度量计算每条的 $T_{\text{path}}$/带宽/跳数。</li>
+                <li><strong>写路由条目：</strong>在对应路由器上写“目的前缀 via 下一跳（或直连出接口）”。同一路由器的多条条目要保持下一跳一致且无环。</li>
+                <li><strong>默认路由：</strong>Talos 内所有路由器默认指向 R3；R3 和 minerva 的默认路由指向 Internet 路由器。不要把默认路由指向一个会把自己再指回来的邻居。</li>
+                <li><strong>验证：</strong>启动仿真后用 <code>ping</code> / <code>traceroute</code> 检查实际路径是否经过你选的下一跳；若出现环路或丢包，用 <code>ip route</code> 检查路由表。</li>
+            </ol>
+            <p>环路检测思路：从某个目的前缀出发，沿每台路由器的“下一跳”走；若回到已经访问过的路由器，就说明路由表存在环。默认路由本身不会成环，除非两台路由器互相把对方当作默认下一跳。</p>
+        </div>
+        <p><strong>CORE 中的保存方式：</strong>右键路由器 → <em>Services → StaticRoute</em>，把等价于 <code>ip route add 目的前缀 via 下一跳</code> 的命令写进服务配置并保存；不要在 shell 里敲一次性命令，否则停止仿真后不会写回 .imn 文件。</p>
+
+        <h3>6.3 DHCP 协议与地址池算法</h3>
+        <p>Task B 在 minerva 上为 Delos 客户端子网提供动态地址。DHCP 用 UDP：客户端 68、服务器 67。经典交互是 <strong>DORA</strong>：</p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>步骤</th><th>方向</th><th>作用</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Discover</strong></td><td>Client → broadcast (255.255.255.255)</td><td>客户端还不知道服务器地址，广播寻找 DHCP 服务器</td></tr>
+                    <tr><td><strong>Offer</strong></td><td>Server → Client</td><td>服务器提供一个候选 IP 及租期等参数</td></tr>
+                    <tr><td><strong>Request</strong></td><td>Client → Server</td><td>客户端正式请求使用该 IP</td></tr>
+                    <tr><td><strong>Ack</strong></td><td>Server → Client</td><td>服务器确认分配，客户端开始使用（可能更新租期）</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>配置地址池时按下面的算法选范围：</p>
+        <ol class="steps">
+            <li>确定客户端子网网段、掩码和广播地址。</li>
+            <li>从可用主机范围中排除网络地址、广播地址、网关地址、所有静态服务器地址（如 leto 必须保留静态 IP）。</li>
+            <li>把剩余连续区间作为 pool；确认 pool 容量足够覆盖需要动态获取的客户端。</li>
+            <li>配置 option：默认网关（router option 3）、DNS 服务器（option 6）、子网掩码（option 1）、租期（lease time option 51）。</li>
+            <li>把客户端网卡改为 DHCP client，但 <strong>leto 保持 static</strong>；启动仿真后用 <code>ip addr</code> / <code>ifconfig</code> 确认客户端拿到地址且能访问网关/DNS。</li>
+        </ol>
+        <p>地址池容量可用区间减法计算：若有 $N$ 个主机地址、排除 $s$ 个静态地址，则动态地址数最多 $N-s$（实际还要扣除网关/网络/广播）。租期不是越短越好：太短会增加 DHCP 广播和续租开销；实验室暂时回收地址可设中等租期，报告里写清理由即可。</p>
+
+        <h3>6.4 状态防火墙（Stateful Firewall）规则匹配算法</h3>
+        <p>防火墙规则一般由“源、目的、协议/端口、方向/接口、动作（allow/deny）”组成。传统无状态防火墙逐包独立匹配；<strong>状态检测</strong>额外维护连接表（conntrack），能识别回包属于已建立连接：</p>
+        <div class="formula">
+            $$\text{rule match: } (src\in S)\land(dst\in D)\land(proto/port)\land(direction)\Rightarrow \text{action}$$
+        </div>
+        <div class="algo-box">
+            <h4>算法 4 · 包过滤匹配伪代码</h4>
+<pre><code>def process_packet(pkt, rules, conn_table):
+    # 1. 先查状态表：是否是已允许连接的返回流量？
+    if pkt in reply_of_established(conn_table):
+        return ALLOW
+    # 2. 按顺序匹配规则（first-match）
+    for rule in rules:
+        if rule.matches(pkt):
+            if rule.action == ALLOW:
+                if rule.stateful:
+                    conn_table.add(pkt.flow())   # 记录连接，允许后续回包
+                return ALLOW
+            else:
+                return DROP
+    # 3. 默认策略：题目/安全要求为拒绝所有其他流量
+    return DROP</code></pre>
+            <p><strong>规则顺序很重要：</strong>更具体的规则放前面，宽泛的 allow/deny 放后面；否则宽泛规则会提前匹配，导致后面规则永远不生效。题目规定的每一类流量都要写对方向、源/目的范围、协议/端口，不能多放过一条不该放的流量，也不能少放一条必需流量。</p>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>服务</th><th>协议 / 端口</th><th>常见规则写法要点</th></tr></thead>
+                <tbody>
+                    <tr><td>DNS</td><td>UDP 53（按题目需要 TCP 53）</td><td>外部/内部访问 DMZ DNS 服务器；DMZ DNS 向 clio 发起 DNS 查询</td></tr>
+                    <tr><td>HTTP</td><td>TCP 80</td><td>只放行去往 web 服务器 apollo 的 80 端口</td></tr>
+                    <tr><td>SMTP</td><td>TCP 25</td><td>只放行去往 mail 服务器 demeter 的 25 端口</td></tr>
+                    <tr><td>SSH</td><td>TCP 22</td><td>规则 6：只有 R1.eth0 子网的节点能 SSH 到 R3；R3 管理地址/接口按题目</td></tr>
+                    <tr><td>ICMP</td><td>ICMP type 8 (echo request) / type 0 (echo reply)</td><td>规则 7：R3 与 Internal 节点、所有 DMZ 服务器之间双向 ping；不要误放行全部 ICMP</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p><strong>方向与可信度：</strong>状态检测的原则是“高信任侧可以发起到低信任侧，低信任侧只能返回已建立连接的响应”。例如 Internal → DMZ 允许发起，DMZ → Internal 只能作为回包；外部 → DMZ 只允许每台服务器对外提供的那项服务，不能让外部主动访问 Internal。</p>
+        <div class="warn">
+            <strong>常见丢分：</strong>只写“进入”规则忘记回包依赖状态；把整个子网或全部端口放行（规则过宽按 0 分）；DMZ 服务器出站不限服务；ICMP 只写 request 没处理 reply/方向；忘记把 R3 的 Firewall service 启用并保存进 .imn；最后没有设置默认 drop（题目说明未满足会扣防火墙总分 30%）。
+        </div>
+        <div class="tip">
+            <strong>测试方法：</strong>启动仿真后按每条规则做正反测试：该通的用 <code>ping</code>/<code>curl</code>/<code>ssh</code>/<code>nslookup</code> 验证；不该通的专门测一次确认失败；用 <code>tcpdump -i ethX</code> 看包到底有没有到达/被丢弃。把测试结果和配置一起写进报告，能直接对应 rubric。
+        </div>
+    </section>
+
     <section class="section" id="a3">
-        <h2>⑥ Assessment 3 讲解：CORE 网络配置与安全</h2>
+        <h2>⑧ Assessment 3 讲解：CORE 网络配置与安全</h2>
         <p class="lead">满分 100 分，占课程 45%。你要在个人化的 CORE 配置文件中完成 Task A 路由（45 分）、Task B DHCP（10 分）和 Task C 防火墙（45 分），并提交配置文件和 ≤2000 词的英文报告。</p>
 
         <h3>网络拓扑先看懂</h3>
@@ -636,7 +943,7 @@ Done:
     </section>
 
     <section class="section" id="checklist">
-        <h2>⑧ 报告与提交清单</h2>
+        <h2>⑨ 报告与提交清单</h2>
         <h3>Assessment 1 报告与视频</h3>
         <ul>
             <li>先算对 X/Y，再完成页表 (a)；确保 (a) 的 Page 4 帧号与 (d) 的物理解释一致。</li>
@@ -660,7 +967,7 @@ Done:
     </section>
 
     <section class="section" id="resources">
-        <h2>⑨ 官方资料</h2>
+        <h2>⑩ 官方资料</h2>
         <div class="resource-group">
             <h3>Assessment 1</h3>
             <ul>

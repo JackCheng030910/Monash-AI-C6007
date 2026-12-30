@@ -187,7 +187,38 @@
             h1 { font-size: 1.55rem; }
             h2 { font-size: 1.18rem; }
         }
+
+        .algo-box {
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin: 18px 0;
+            background: #fbfdff;
+        }
+        .algo-box h4 { margin: 0 0 6px; }
+        .algo-box .algo-meta { font-size: 0.86rem; color: var(--muted); margin: 2px 0 8px; }
+        .formula {
+            background: #f8fafc;
+            border: 1px dashed var(--line);
+            border-radius: 8px;
+            padding: 8px 14px;
+            margin: 12px 0;
+            overflow-x: auto;
+        }
     </style>
+
+    <!-- MathJax 公式配置与加载 -->
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
 </head>
 <body>
     <header class="hero">
@@ -205,12 +236,15 @@
     <nav class="toc" aria-label="目录">
         <a href="#course">① 这门课在讲什么</a>
         <a href="#assessment">② 2026 S2 评估总览</a>
-        <a href="#a1">③ Assignment 1 讲解</a>
-        <a href="#a1-how">④ Flatland 怎么做</a>
-        <a href="#a2">⑤ Assignment 2 讲解</a>
-        <a href="#a2-how">⑥ Too Many Chefs 怎么做</a>
-        <a href="#checklist">⑦ 提交与保分清单</a>
-        <a href="#resources">⑧ 官方资料</a>
+        <a href="#model">③ 核心模型与形式化</a>
+        <a href="#search-algo">④ 算法逐个讲</a>
+        <a href="#a1">⑤ Assignment 1 讲解</a>
+        <a href="#a1-how">⑥ Flatland 怎么做</a>
+        <a href="#a2">⑦ Assignment 2 讲解</a>
+        <a href="#pddl-algo">⑧ PDDL 规划算法</a>
+        <a href="#a2-how">⑨ Too Many Chefs 怎么做</a>
+        <a href="#checklist">⑩ 提交与保分清单</a>
+        <a href="#resources">⑪ 官方资料</a>
     </nav>
 
     <div class="note">
@@ -283,8 +317,250 @@
         </div>
     </section>
 
+    <section class="section" id="model">
+        <h2>③ 先把题目变成数学：状态空间、图搜索与 MAPF</h2>
+        <p class="lead">不管是 Flatland 还是 Too Many Chefs，本质都是“在状态空间里找一条从初始状态到目标状态的行动序列”。区别只是：Flatland 的状态显式地放在网格和时间里，厨房的状态则被编码成 PDDL 谓词。</p>
+
+        <h3>3.1 Flatland 的图模型</h3>
+        <p>把地图看成一个有向图 $G=(V,E)$：每个可以通行的格子是一个顶点；但火车有朝向，所以真正的搜索状态不是格子，而是“格子 + 朝向”：</p>
+        <div class="formula">
+            $$s=(r,c,d),\qquad d\in\{0,1,2,3\}=\{\text{N},\text{E},\text{S},\text{W}\}$$
+        </div>
+        <p>在每个状态，查询当前格子在当前朝向下允许的出口；对每个可用出口，走一步进入新格子并更新朝向。一次动作（包括转向、前进、等待）代价记为 $1$。于是：</p>
+        <div class="formula">
+            $$s' = \mathrm{succ}(s, a),\qquad g(s') = g(s) + c(s,a),\qquad c(s,a)=1$$
+        </div>
+        <p>Q1 要最小化单个 agent 的路径代价；Q2 要逐个 agent 规划并避开已经确定的路径；Q3 要让全部 agent 同时移动且最终到达目标，并在故障时重规划。</p>
+
+        <h3>3.2 MAPF 的标准定义（考试/面试常问）</h3>
+        <p>MAPF（Multi-Agent Path Finding）给定 $k$ 个 agent，每个 agent 有起点 $s_i$ 和终点 $g_i$。一条路径 $\pi_i$ 是一个状态序列 $\pi_i[0],\pi_i[1],\dots$，其中 $\pi_i[0]=s_i$，且相邻两步要么沿轨道移动，要么原地等待。合法联合计划必须满足：</p>
+        <ul>
+            <li><strong>顶点冲突（Vertex Conflict）</strong>：任意 $i\neq j$、任意时间 $t$，不能有
+                $$\pi_i[t]=\pi_j[t]$$</li>
+            <li><strong>边冲突（Edge Conflict / swap）</strong>：任意 $i\neq j$、任意时间 $t$，不能出现两台车在相邻两步交换位置：
+                $$\pi_i[t]=\pi_j[t+1]\ \land\ \pi_j[t]=\pi_i[t+1]$$</li>
+            <li><strong>故障约束</strong>：Q3 中若 agent $i$ 在 $t$ 时刻开始故障、剩余 $m>0$ 步，则故障期间必须原地等待：
+                $$\pi_i[t+1]=\pi_i[t]=\cdots=\pi_i[t+m]$$</li>
+        </ul>
+        <p>常见目标函数：</p>
+        <div class="formula">
+            $$\text{SIC}=\sum_{i=1}^{k} \text{cost}_i,\qquad
+            \text{Makespan}=\max_i \text{cost}_i$$
+        </div>
+        <p>Flatland 的评分主要看 SIC（sum of individual costs），迟到或未到达会被罚。因此“每条路径短 + 所有人都不冲突 + 故障后仍能走”比单纯让某一个 agent 很快更重要。</p>
+
+        <h3>3.3 PDDL 规划问题的形式化</h3>
+        <p>经典规划任务可写成四元组 $\Pi=\langle P,O,I,G\rangle$：$P$ 是谓词集合（每个谓词描述一个事实），$O$ 是动作集合，$I$ 是初始状态（一组为真的原子事实），$G$ 是目标条件。每个动作 $o$ 由前提和效果组成：</p>
+        <div class="formula">
+            $$o=\langle \mathrm{pre}(o),\ \mathrm{add}(o),\ \mathrm{del}(o)\rangle,\qquad
+            s'=(s\setminus \mathrm{del}(o))\cup \mathrm{add}(o)$$
+        </div>
+        <p>例如“把土豆放上切菜板”可以抽象成：前提是厨师手里有土豆且切菜板为空；效果是切菜板上有土豆、厨师手里不再有土豆。规划器要找一条动作序列 $a_1,\dots,a_n$，使得从 $I$ 出发依次应用后满足 $G$。这个模型就是 Too Many Chefs 里 Fast Downward 真正求解的东西。</p>
+    </section>
+
+    <section class="section" id="search-algo">
+        <h2>④ 算法逐个讲：BFS / Dijkstra / A* / 时空 A* / CBS / 在线重规划</h2>
+        <p class="lead">这一节把 Assignment 1 会用到的搜索与多智能体规划算法逐个拆开：先讲每个算法在干什么、为什么成立，再讲在 Flatland 里怎么落地。不要只背名字，能手推一遍小图 + 能说出时间/空间复杂度，面试和视频都好用。</p>
+
+        <h3>4.0 先看总表：什么时候用哪个</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>算法</th><th>核心数据结构</th><th>最优性</th><th>时间 / 空间</th><th>Flatland 里的用途</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>BFS</strong></td><td>FIFO 队列</td><td>单位代价下最优</td><td>$O(b^d)$ / $O(b^d)$</td><td>Q1 热身、验证 A* 结果、按步数最短路</td></tr>
+                    <tr><td><strong>DFS</strong></td><td>栈</td><td>不保证最优</td><td>$O(b^m)$ / $O(bm)$</td><td>只适合小图/遍历，不适合最短路径</td></tr>
+                    <tr><td><strong>UCS / Dijkstra</strong></td><td>优先队列（按 $g$）</td><td>非负边权下最优</td><td>$O((V+E)\log V)$</td><td>Q1 的通用最短路 baseline；图较小可直接跑</td></tr>
+                    <tr><td><strong>Greedy Best-First</strong></td><td>优先队列（按 $h$）</td><td>不保证最优，甚至不保证完备</td><td>通常快但最坏指数级</td><td>可作为快速 baseline 或 A* 的 tie-break</td></tr>
+                    <tr><td><strong>A*</strong></td><td>优先队列（按 $f=g+h$）</td><td>$h$ 可采纳（admissible）时最优</td><td>依赖启发式</td><td>Q1 主算法；Q2 的低层单 agent 搜索</td></tr>
+                    <tr><td><strong>IDA*</strong></td><td>递归 + 阈值</td><td>可采纳 $h$ 下最优</td><td>省内存，可能重复扩展</td><td>内存受限或状态数很大时的替代方案</td></tr>
+                    <tr><td><strong>时间扩展 A*</strong></td><td>状态 $(r,c,d,t)$</td><td>在时间扩展图上最优</td><td>状态数 × 时间上限</td><td>Q2 增量多智能体、Q3 单 agent 带约束搜索</td></tr>
+                    <tr><td><strong>优先级规划</strong></td><td>逐个 agent 固定路径</td><td>不保证完备/最优</td><td>近似 $k$ 次单 agent 搜索</td><td>Q3 初版最快能跑通的 MAPF 方案</td></tr>
+                    <tr><td><strong>CBS</strong></td><td>约束树 + 低层 A*</td><td>完备且最优（标准版）</td><td>最坏指数级</td><td>Q3 冲突多时的进阶方案</td></tr>
+                    <tr><td><strong>在线重规划</strong></td><td>当前状态 + 剩余路径</td><td>取决于底层规划器</td><td>每次事件触发</td><td>Q3 故障/冲突导致计划失效时</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="algo-box">
+            <h4>算法 1 · BFS（广度优先搜索）</h4>
+            <p class="algo-meta">适用：所有动作代价都等于 1；目标：最少步数。 | 复杂度：$O(V+E)$，空间 $O(V)$。</p>
+            <p>BFS 按层扩展：先看离起点 1 步的所有状态，再看 2 步，以此类推。因为每条边代价都是 1，第一次从队列里弹出目标状态时，得到的路径一定最短。</p>
+<pre><code>from collections import deque
+
+def bfs(start, goal, successors):
+    queue = deque([(start, [start])])
+    visited = {start}
+    while queue:
+        state, path = queue.popleft()          # 先进先出：先扩展浅层
+        if state == goal:
+            return path
+        for nxt in successors(state):
+            if nxt not in visited:
+                visited.add(nxt)               # 入队时标记，避免重复
+                queue.append((nxt, path + [nxt]))
+    return None</code></pre>
+            <p><strong>在 Flatland 里：</strong>状态必须是 $(r,c,d)$ 而不是 $(r,c)$；否则同一个格子的不同朝向会被错误合并。BFS 可以写出来验证 A* 的正确性，但若地图较大，存整条路径的 list 会占很多内存，可改为只存 parent 指针，最后回溯。</p>
+            <p><strong>易错点：</strong>① 忘记 visited 在入队时标记，节点被多次入队；② 只把位置当状态；③ 把“到达目标格”与“到达目标格并满足朝向要求”混淆——以题目判定为准。</p>
+        </div>
+
+        <div class="algo-box">
+            <h4>算法 2 · DFS（深度优先搜索）</h4>
+            <p class="algo-meta">适用：只想判断有没有解、或遍历全部状态；不保证最短。 | 复杂度：时间 $O(b^m)$，空间 $O(bm)$。</p>
+            <p>DFS 一路沿最左边的后继走到底，走不通再回溯。它的优点是省内存，缺点是可能一头扎进很深的错误分支；在有环图上必须记录已访问状态，否则会无限递归。</p>
+            <p><strong>Flatland 里不推荐</strong>用 DFS 求最短路径，因为评分看 SIC（路径代价），DFS 可能找到绕远路的计划。不过理解 DFS 的“栈 + 回溯”对理解后面的 DFS-based 规划/回溯搜索有帮助。</p>
+        </div>
+
+        <div class="algo-box">
+            <h4>算法 3 · UCS / Dijkstra（一致代价搜索）</h4>
+            <p class="algo-meta">适用：边代价非负，每条边不一定相等。 | 复杂度：$O((V+E)\log V)$（用二叉堆）。</p>
+            <p>Dijkstra 每次从优先队列里弹出当前 $g(s)$ 最小的状态，相当于让搜索波前按“总代价”向外扩散。第一次弹出目标时，目标的最短距离已经确定。和 BFS 的区别：BFS 只看步数，Dijkstra 看累计代价。</p>
+<pre><code>import heapq
+
+def dijkstra(start, goal, successors):
+    pq = [(0, start)]
+    dist = {start: 0}
+    parent = {start: None}
+    while pq:
+        g, state = heapq.heappop(pq)
+        if g != dist.get(state):
+            continue                        # 过期条目：跳过
+        if state == goal:
+            return reconstruct(parent, state)
+        for nxt, cost in successors(state):
+            ng = g + cost
+            if ng &lt; dist.get(nxt, float('inf')):
+                dist[nxt] = ng
+                parent[nxt] = state
+                heapq.heappush(pq, (ng, nxt))
+    return None</code></pre>
+            <p><strong>关键点：</strong>“过期条目”判断（lazy deletion）很重要；没有它，同一节点可能被反复弹出。Flatland 中每步代价为 1，所以 Dijkstra 和 BFS 等价，但当 Q2/Q3 引入迟到惩罚或不同动作代价时，思路可以自然扩展到加权版本。</p>
+        </div>
+
+        <div class="algo-box">
+            <h4>算法 4 · Greedy Best-First Search</h4>
+            <p class="algo-meta">适用：只想到目标附近、不要求最优。 | 复杂度：最坏指数级，可能掉进局部陷阱。</p>
+            <p>优先队列只按 $h(s)$（到目标的估计距离）排序，不看已经走过的 $g(s)$。它跑得通常很快，但因为忽略了已付出的代价，可能先走远路再绕回来，也无法保证最优。</p>
+            <p><strong>Flatland 里：</strong>可以拿 Manhattan 距离做 Greedy 的快速 baseline，观察它是否会因为朝向/轨道转弯而卡住；但正式提交不要只依赖 Greedy。</p>
+        </div>
+
+        <div class="algo-box">
+            <h4>算法 5 · A*（启发式最短路）</h4>
+            <p class="algo-meta">公式：$f(s)=g(s)+h(s)$，$g$ 是已走代价，$h$ 是到目标的估计剩余代价。 | 可采纳时最优。</p>
+            <p>A* 是 Dijkstra 的加强版：优先扩展“已走代价 + 预计剩余代价”最小的状态。若 $h$ 满足<strong>可采纳性</strong>（对任意状态 $s$，$h(s)\le h^*(s)$，即永不高估真实剩余代价），A* 第一次弹出目标时就是最优解。更强一点的性质是<strong>一致性</strong>：</p>
+            <div class="formula">
+                $$h(s)\le c(s,s')+h(s')\quad\forall \text{边 }(s,s')$$
+            </div>
+            <p>一致性蕴含可采纳性，并保证每个状态被弹出时 $g$ 已最优；在网格图上 Manhattan 距离一致性通常很好。</p>
+<pre><code>import heapq
+
+def astar(start, goal, successors, h):
+    pq = [(h(start), 0, start)]
+    g_score = {start: 0}
+    parent = {start: None}
+    while pq:
+        _, g, state = heapq.heappop(pq)
+        if g != g_score.get(state):
+            continue
+        if state == goal:
+            return reconstruct(parent, state)
+        for nxt, cost in successors(state):
+            ng = g + cost
+            if ng &lt; g_score.get(nxt, float('inf')):
+                g_score[nxt] = ng
+                parent[nxt] = state
+                heapq.heappush(pq, (ng + h(nxt), ng, nxt))
+    return None</code></pre>
+            <p><strong>Flatland 的启发式：</strong>最安全的是格子间 Manhattan 距离：</p>
+            <div class="formula">
+                $$h(r,c)=\lvert r-r_g\rvert+\lvert c-c_g\rvert$$
+            </div>
+            <p>每前进一步最多改变横纵坐标各 1，且转向不改变位置但也会消耗一步，所以真实剩余代价一定 $\ge$ Manhattan，满足可采纳。不要把“方向对了就减 1”随意加进去，除非你能证明不会高估；如果担心转向代价，可以保持 $h$ 为纯 Manhattan，靠搜索本身处理。</p>
+            <p><strong>tie-breaking：</strong>当多个节点 $f$ 相同，优先选 $h$ 更小（更接近目标）的节点，往往能少扩展很多状态。代码里把堆元素写成 `(f, h, g, state)` 即可。</p>
+        </div>
+
+        <div class="algo-box">
+            <h4>算法 6 · IDA*（迭代加深 A*）</h4>
+            <p class="algo-meta">适用：内存很紧、状态空间很大；代价单位为正整数时尤其合适。 | 时间可能重复扩展，空间 $O(d)$。</p>
+            <p>IDA* 不存优先队列，而是反复做深度优先搜索：每次给 $f$ 设一个上限 $T$，只允许 $f(s)\le T$ 的节点继续扩展；找不到目标就把 $T$ 提高到本轮被剪掉的最小 $f$ 值，再重跑。它用重复计算换内存，思路和迭代加深 DFS 一样。</p>
+            <p><strong>Flatland 里：</strong>普通 A* 的 状态数 = 地图格子数 × 4，通常还可以；但如果你要写低层单 agent 规划器且约束很多，IDA* 可省下大量哈希/优先队列内存。注意每次重跑要保证排序一致，否则可能反复做无用功。</p>
+        </div>
+
+        <h3>4.1 时间扩展 A*：Q2 的核心算法</h3>
+        <p>Q2 不是给一张空地图找路，而是：前面 $i-1$ 个 agent 的路径已经固定，第 $i$ 个 agent 要在<strong>所有时间步</strong>都避开它们。做法是把时间 $t$ 放进状态：</p>
+        <div class="formula">
+            $$s=(r,c,d,t),\qquad s'=(r',c',d',t+1)$$
+            $$\text{allowed}(r',c',t+1)\iff (r',c')\notin \text{occupied}[t+1]$$
+        </div>
+        <p>除了顶点冲突，还要检查边冲突（交换位置）：若 agent 在 $t$ 时刻位于 $p$、下一步想走到 $q$，而某个已固定路径的 agent 在 $t$ 时刻位于 $q$、$t+1$ 时刻位于 $p$，就不允许。等待动作（如果允许）可以表示为 $(r,c,d,t)\to(r,c,d,t+1)$，但要注意题目是否允许原地等待以及轨道 tile 的规则。</p>
+<pre><code># 时间扩展 A* 伪代码（Q2 单个 agent）
+def plan_with_constraints(agent, reserved):
+    start = (agent.position, agent.direction, 0)
+    pq = [(h(start.position, agent.target), 0, start)]
+    best = {start: 0}
+    while pq:
+        f, t, (pos, d, time) = heapq.heappop(pq)
+        if pos == agent.target:
+            return reconstruct_path(...)
+        for (npos, nd) in valid_successors(pos, d, rail):
+            nt = time + 1
+            if (npos, nt) in reserved:          # 顶点冲突
+                continue
+            if (pos, time) in reserved_by_agent and ...:  # 边冲突需看前一时刻
+                continue
+            ...
+    return []                                   # 找不到：按 spec 返回空列表</code></pre>
+        <p><strong>怎么实现 reserved：</strong>不要每次扫描其他路径的 list。为每个时间 $t$ 维护一个 `set`，记录该时刻被占用的格子；边冲突另外存 `(pos_at_t, pos_at_t+1)` 或直接检查前一时刻的占用表。规划完一个 agent 后，把它的路径按时间写回占用表。</p>
+
+        <h3>4.2 多智能体联合规划：从优先级规划到 CBS</h3>
+        <div class="algo-box">
+            <h4>算法 7 · 优先级规划（Prioritized Planning）</h4>
+            <p>把 agent 排一个顺序，依次为每个 agent 用时间扩展 A* 规划，并把已规划的路径当作动态障碍。简单、快、容易实现，是 Q3 最现实的第一版方案。</p>
+            <p><strong>顺序决定成败：</strong>可以先排“路径更长 / deadline 更紧 / 离目标更远 / 起点在角落”的 agent；如果某个 agent 排后面找不到路径，尝试换顺序（例如把它提前）或局部重排。代价是可能不完备：某个顺序失败不代表整个问题无解。</p>
+            <p><strong>Q3 的故障：</strong>故障会让某个 agent 在若干步内不能动。可以把它在故障期间的路径强制设为原地等待，再让其他 agent 绕开；若绕不开，就需要重排顺序或换一条更早的路径。</p>
+        </div>
+
+        <div class="algo-box">
+            <h4>算法 8 · CBS（Conflict-Based Search）</h4>
+            <p>CBS 是 MAPF 的经典最优算法，分两层：</p>
+            <ul>
+                <li><strong>低层（Low-level）</strong>：给定某个 agent 的一组约束，用时间扩展 A* 找它的最短路径。约束形如“agent $i$ 在时间 $t$ 不能在格子 $v$”或“agent $i$ 在时间 $t$ 不能走边 $(u,v)$”。</li>
+                <li><strong>高层（High-level）</strong>：维护一棵约束树。根节点放着所有 agent 各自的最短路径（暂时不管冲突）。若路径之间有冲突，就选一个冲突，生成两个子节点，分别在其中一个 agent 上加约束，再让该 agent 重跑低层 A*。</li>
+            </ul>
+            <p>高层用优先队列按所有路径总代价 $f=\sum_i g_i$ 排序；第一次找到一个所有路径都无冲突的节点，就是最优联合计划。标准 CBS 不完备于带等待上限的情况，但在这里每步都可以前进/等待，通常可用。</p>
+            <p><strong>和优先级规划对比：</strong>优先级规划只探索“一个固定顺序”的一条路，CBS 用约束树系统性地探索冲突的不同解决方式，所以更稳但更慢。Q3 可以把优先级规划作为快速解，失败或冲突严重时再用 CBS/重排。</p>
+        </div>
+
+        <h3>4.3 在线重规划：Q3 遇到故障怎么办</h3>
+        <p>Q3 的仿真器在新故障发生或两条计划冲突时调用 <code>replan</code>。关键原则：<strong>从当前时刻的真实状态出发</strong>，而不是从起点重新规划。</p>
+        <div class="formula">
+            $$s_i^{\text{now}}=(\text{position}_i,\text{direction}_i),\qquad
+            \text{malfunction}_i=m>0 \Rightarrow \text{must wait } m \text{ steps}$$
+        </div>
+        <ol class="steps">
+            <li><strong>保留已到达目标的 agent：</strong>状态为已到达/已移除的 agent 不再需要新路径，避免给它们制造冲突。</li>
+            <li><strong>处理故障 agent：</strong>把故障 agent 接下来 $m$ 步的路径填成原地等待；它恢复后，从当前格子重新搜索到目标。</li>
+            <li><strong>保留其他 agent 的剩余路径：</strong>只保留它们从 <code>current_timestep</code> 之后的路径片段，作为动态障碍；若路径片段与新计划冲突，优先重排受影响的 agent。</li>
+            <li><strong>重跑优先级规划/时间扩展 A*：</strong>先为所有“必须重规划”的 agent 生成候选路径，再检查全体的顶点/边冲突；冲突时调整优先级或加约束。</li>
+            <li><strong>检查 deadline：</strong>迟到的 agent 仍要尽量到达，但优先级可偏向更紧急的 agent；不要为了一个 agent 导致全部卡死。</li>
+            <li><strong>兜底：</strong>如果找不到全部可行路径，至少返回能走的 agent 的路径，并让无法到达的 agent 原地等待；绝不能抛异常，也不能返回与当前位置矛盾的路点。</li>
+        </ol>
+        <pre><code>def replan(self, current_timestep, existing_paths,
+           new_malfunction_agents, failed_agents):
+    # 1. 读取每个 agent 的当前位置/朝向/故障剩余步数
+    # 2. 已到达 => 保持；故障中 => 填充等待
+    # 3. 构造从 current_timestep 开始的占用表
+    # 4. 按优先级为未完成的 agent 做时间扩展 A*
+    # 5. 若冲突，尝试换序/CBS 加约束；失败则保守等待
+    return new_paths</code></pre>
+        <div class="tip">
+            <strong>视频/面试可以讲的 trade-off：</strong>优先级规划简单但可能不完备；CBS 更完备但高层节点可能爆炸；在线重规划每次只处理当前时刻之后的部分，计算量小但可能陷入“短视”决策。把你实际测到的 solved 数、平均 SIC、运行时间放表格里，比只说“我用了 A*”更有说服力。
+        </div>
+    </section>
+
     <section class="section" id="a1">
-        <h2>③ Assignment 1 讲解：Flatland Challenge</h2>
+        <h2>⑤ Assignment 1 讲解：Flatland Challenge</h2>
         <p class="lead">Flatland 是一个“会出故障的铁路调度”问题：地图由格子组成，每个格子都有自己的轨道类型，火车只能沿轨道方向前进。</p>
 
         <h3>题目模型速览</h3>
@@ -345,7 +621,7 @@
     </section>
 
     <section class="section" id="a1-how">
-        <h2>④ Flatland 具体怎么做</h2>
+        <h2>⑥ Flatland 具体怎么做</h2>
 
         <h3>Step 0：搭好环境并跑通样例</h3>
         <ol class="steps">
@@ -438,7 +714,7 @@ for new_direction, possible in enumerate(transitions):
     </section>
 
     <section class="section" id="a2">
-        <h2>⑤ Assignment 2 讲解：Too Many Chefs!</h2>
+        <h2>⑦ Assignment 2 讲解：Too Many Chefs!</h2>
         <p class="lead">这是一个用 PDDL 驱动的 Overcooked 厨房规划任务：你写 PDDL domain、problem generator 和 plan translator，平台用 Fast Downward 求解并执行你的计划。</p>
 
         <h3>运行流程（先搞懂这条主链）</h3>
@@ -523,8 +799,101 @@ list[MutationWithLocation]
         </div>
     </section>
 
+    <section class="section" id="pddl-algo">
+        <h2>⑧ PDDL 规划算法逐个讲：从状态空间搜索到 Fast Downward</h2>
+        <p class="lead">Too Many Chefs 表面上是写 PDDL 文件，实际上是在考“如何把一个真实厨房抽象成规划任务，并让规划器在有限时间内找到动作序列”。这一节先把 PDDL 的语义和规划器内部算法讲清楚，再回到代码。</p>
+
+        <h3>7.1 PDDL 基础语法与语义</h3>
+        <p>一个 PDDL domain 主要包含：<code>:types</code>（对象类型）、<code>:predicates</code>（事实模板）、<code>:action</code>（动作）。每个动作有 <code>:parameters</code>、<code>:precondition</code> 和 <code>:effect</code>。例如“切土豆”可以写成：</p>
+<pre><code>(:action chop
+  :parameters (?c - chef ?p - potato ?b - cutboard)
+  :precondition (and (at ?c ?b) (holding ?c ?p) (empty ?b))
+  :effect (and (chopped ?p) (empty ?b) (not (holding ?c ?p))))</code></pre>
+        <p><strong>前提（precondition）</strong>是动作可执行的逻辑条件；<strong>效果（effect）</strong>通常由正效果（add）和负效果（delete）组成。给定一个状态 $s$（为真的原子事实集合），动作 $a$ 在 $s$ 可执行当且仅当 $\mathrm{pre}(a)\subseteq s$，应用后：</p>
+        <div class="formula">
+            $$\mathrm{app}(s,a)=(s\setminus \mathrm{del}(a))\cup \mathrm{add}(a)$$
+        </div>
+        <p>规划器要找的是动作序列 $a_1,\dots,a_n$，使 $s_n\models G$。注意 PDDL 默认是<strong>封闭世界假设</strong>：没有列出的事实就为假；而且动作的效果是确定的。厨房里所有会变化的状态都要用谓词显式表达，漏掉一个状态，规划器就会产出“看起来对、执行时卡住”的计划。</p>
+
+        <h3>7.2 规划器的两大路线：前向搜索与启发式搜索</h3>
+        <div class="algo-box">
+            <h4>算法 1 · 前向状态空间搜索（Forward State-Space Search）</h4>
+            <p>从初始状态 $I$ 出发，每次选一个可执行动作，得到新状态，直到满足 $G$。本质就是图搜索：状态 = 谓词集合的真值；边 = 动作。可以用 BFS、Dijkstra、A* 等。问题在于：厨房状态数随对象数量指数增长，盲目搜索很容易爆炸。</p>
+        </div>
+        <div class="algo-box">
+            <h4>算法 2 · 删除松弛启发式（Delete Relaxation / $h_{\max}$ / $h_{\text{add}}$ / $h_{\text{FF}}$）</h4>
+            <p>为了给前向搜索一个可采纳或有效的启发式，规划领域常用“删除松弛”：假装动作的 delete 效果不存在，只考虑正效果。在这个松弛问题里，一个事实可以从初始状态经过动作链“推导”出来，代价可以通过动态规划估计。</p>
+            <ul>
+                <li><strong>$h_{\max}$</strong>：取事实推导代价的最大值，是可采纳但偏弱。</li>
+                <li><strong>$h_{\text{add}}$</strong>：把前驱事实代价相加，通常不可采纳但信息更强，配合加权搜索效果不错。</li>
+                <li><strong>FF 启发式</strong>：从目标事实反向做 relaxed planning graph，选出能到达目标的一组动作，统计动作数量作为启发式；还提供 preferred operators（优先扩展这些动作），显著加速搜索。</li>
+            </ul>
+        </div>
+        <div class="algo-box">
+            <h4>算法 3 · Fast Downward 的 lama-first</h4>
+            <p>题目评测用的是 Fast Downward 26.2 的 <code>lama-first</code> 配置。它不是一个“找最短计划”的算法，而是追求<strong>尽快找到第一个可行计划</strong>：使用 greedy best-first search，结合 FF 类启发式与 preferred operators；找到第一个解就停，不保证最优，更不保证并行时间最短。</p>
+            <div class="formula">
+                $$\text{lama-first：优先按启发式 }h(s)\text{ 扩展，找到解即停}$$
+            </div>
+            <p>所以你在构造 PDDL problem 时，目标是让规划器“容易找到解”：goal 不要写成永远不可满足的合取；对象/参数顺序要清晰；不要把太多无关事实塞进 init；如果一个复杂订单无解，过滤掉它或拆分订单，让规划器能快速返回部分计划。</p>
+        </div>
+
+        <h3>7.3 Too Many Chefs 的抽象建模算法：从厨房到 PDDL</h3>
+        <p>写 <code>problem_generator.py</code> 时，按下面的循环逐步把环境翻译成问题：</p>
+        <ol class="steps">
+            <li><strong>识别静态对象：</strong>地图上的台面、炉灶、切菜板、烤箱、水槽、dispenser、bin、以及每个 chef。为每个对象分配唯一 PDDL 名称，最好与游戏里的 id 对应（chef 用 <code>Agent.id</code>）。</li>
+            <li><strong>识别动态状态：</strong>每个 chef 的位置/朝向、hand 里拿的东西、station 上放的东西、食物加工阶段（生/切/煮/组合）、plate 的干净/脏、订单状态、定时站剩余步数、cookware 是否在 base 上。</li>
+            <li><strong>定义谓词：</strong>谓词别贪多，但每个会影响动作可执行性或目标的事实都必须有。常见模式：<code>(at ?c ?tile)</code>、<code>(holding ?c ?item)</code>、<code>(on ?station ?item)</code>、<code>(empty ?station)</code>、<code>(chopped ?food)</code>、<code>(cooked ?food)</code>、<code>(clean ?plate)</code>、<code>(dirty ?plate)</code>、<code>(at-storage ?item ?storage)</code>。</li>
+            <li><strong>写 init：</strong>遍历当前环境，把真实状态一条条断言成事实。特别注意“没有写出的就是假”：例如台面为空要写 <code>(empty ?station)</code>，厨师已拿着东西要写 <code>(holding ...)</code>，cookware 不在 base 上就不要断言它在 base。</li>
+            <li><strong>写 goal：</strong>只写当前可见/可完成订单的目标。若订单多且可能重复，确保每道菜有对应目标；无解订单要提前过滤，避免整个 goal 不可满足。</li>
+        </ol>
+
+        <h3>7.4 计划翻译算法：PDDL 动作 → 游戏 Mutation</h3>
+        <p><code>from_pddl.py</code> 要把规划器返回的字符串动作序列翻译成游戏可执行的 mutation。算法本质是一个“带符号解析的映射表”：</p>
+<pre><code>def from_pddl(plan):
+    mutations = []
+    for step in plan:
+        action, *args = parse(step)              # 解析动作名与参数
+        if action == "move":
+            mutations.append(make_move(*lookup(args)))
+        elif action == "pick-up":
+            mutations.append(make_pickup(*lookup(args)))
+        ...
+    return mutations</code></pre>
+        <p>必须保证：① 动作名大小写/连字符统一；② 参数顺序和 PDDL 动作声明完全一致；③ 每个 mutation 都填对 <code>expected_*</code> 字段（例如期待拿到的物品、期待放置后的状态、期待的食物种类）；④ 位置参数能从对象映射回真实坐标；⑤ 动作失败时能被控制器识别并触发重规划，而不是死循环。</p>
+        <div class="formula">
+            $$            \text{plan} = \langle a_1,a_2,\dots,a_n\rangle \;\mapsto\;
+            \langle \mu(a_1),\mu(a_2),\dots,\mu(a_n)\rangle,\quad \mu=\text{from\_pddl 映射}$$
+        </div>
+
+        <h3>7.5 多智能体/并行与重规划算法</h3>
+        <div class="algo-box">
+            <h4>算法 4 · 任务分配与并行调度</h4>
+            <p><code>lama-first</code> 找到的是单线程动作序列，不优化多个 chef 并行。若把每个订单/食材任务分给不同 chef，或者把目标拆成“每个 chef 一个子目标”，规划器更可能安排出并行计划。另一种做法是规划后重排：只让不同 chef 的动作保持各自相对顺序，把可并行的动作交错执行。检查标准是仿真 timestep 和实际得分，而不是计划的动作数。</p>
+        </div>
+        <div class="algo-box">
+            <h4>算法 5 · 两阶段/分层规划（订单级 + 菜谱级）</h4>
+            <p>当订单很多或资源紧张时，直接对全部订单做一个大 goal 容易使规划器超时。可以先把订单按紧急程度/可完成性排序，一次只选一个（或少数几个）订单生成 goal，完成后再通过 <code>should_replan</code> 触发下一轮规划。这样牺牲一点全局最优，但能显著提高“至少能跑出计划”的概率。</p>
+        </div>
+        <div class="algo-box">
+            <h4>算法 6 · 事件驱动重规划（<code>should_replan</code>）</h4>
+            <p>厨房是动态的：订单被交付/过期、订单列表变化、故障/状态偏离计划。思路是维护一个“上次规划时的环境快照签名”，当关键字段改变时返回 <code>True</code>：</p>
+<pre><code>def should_replan(self, environment):
+    revision = environment.order_revision
+    if revision != self.last_revision:
+        self.last_revision = revision
+        return True
+    return False</code></pre>
+            <p>触发重规划后，<strong>必须从当前厨房状态重新生成 PDDL init/goal</strong>，而不是继续用旧计划。对手里拿着东西/台面被占用/食物在烹饪中的情况也要能描述，否则新计划会与真实状态脱节。</p>
+        </div>
+
+        <div class="tip">
+            <strong>把算法讲给 marker 听：</strong>你的 <code>problem_generator.py</code> 做的是“符号 grounding”；<code>overcooked.pddl</code> 定义的是“状态转移关系”；<code>from_pddl.py</code> 做的是“把符号计划映射回低层执行”；<code>should_replan</code> 是“online planning 的事件触发”。把这四件事用一句话串起来，比罗列代码更有说服力。
+        </div>
+    </section>
+
     <section class="section" id="a2-how">
-        <h2>⑥ Too Many Chefs 具体怎么做</h2>
+        <h2>⑨ Too Many Chefs 具体怎么做</h2>
 
         <h3>Step 1：吃透 mutation 与 expected_* 字段</h3>
         <p>所有游戏动作都是 mutation：<code>MoveAgent</code>、<code>TurnAgent</code>、<code>TakeFromStorage</code>、<code>PickUp</code>、<code>Place</code>、<code>Combine</code>、<code>Cook</code>、<code>Deliver</code>、<code>Wash</code>、<code>Discard</code>。你的 <code>from_pddl.py</code> 要把 PDDL 动作名与参数映射成对应 mutation，并给 <code>expected_*</code> 填上动作执行时预期看到的状态。</p>
@@ -617,7 +986,7 @@ def should_replan(self, environment):
     </section>
 
     <section class="section" id="checklist">
-        <h2>⑦ 提交与保分清单</h2>
+        <h2>⑩ 提交与保分清单</h2>
         <h3>Assignment 1</h3>
         <ul>
             <li>在 <strong>Wed 19 Aug 2026 11:55 PM</strong> 前把 Q1 提交到 Part A 平台（只有这个时间前提交才计 Q1 的 15 分）。</li>
@@ -639,7 +1008,7 @@ def should_replan(self, environment):
     </section>
 
     <section class="section" id="resources">
-        <h2>⑧ 官方资料</h2>
+        <h2>⑪ 官方资料</h2>
         <div class="resource-group">
             <h3>Assignment 1 · Flatland Challenge</h3>
             <ul>
