@@ -283,7 +283,8 @@
     <script>
     MathJax = {
       tex: {
-        inlineMath: [['$', '$'], ['\\(', '\\)']]
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
       }
     };
     </script>
@@ -1614,6 +1615,371 @@
     </div>
   </div>
 
+<div class="section" id="a3-guide">
+  <h2>Assignment 3 逐 Stage 讲解 — Bayesian Networks for Vaccine Safety</h2>
+  <div class="callout-info">
+    <b>一句话定位：</b>题目 <em>The Signal in the Noise</em> 共 100 分。它不是“建一个贝叶斯网络”那么简单，而是一条完整的工程流水线：<b>Initial BN → Preprocessing → Parameter Learning → Trained BN → Inference/Evaluation → Simulated Annealing → Tuned BN → Final Evaluation</b>。五个模型（nBN、cBN1、eBN、cBN2、dBN）都各自跑一遍这条流水线，再把结果放到同一张表里比较。所有截止时间、比例和规则以 Moodle 与教学团队最新通知为准。
+  </div>
+
+  <div class="section-card">
+    <h3>1. 评分地图：分数都花在哪里</h3>
+    <div class="table-responsive">
+      <table class="compare-table">
+        <thead><tr><th>模块</th><th>分值</th><th>要交什么 / 怎么拿分</th></tr></thead>
+        <tbody>
+          <tr><td>Section 5 — Understand and Prepare the Evidence</td><td>10</td><td>数据理解、变量取舍、冗余识别、疫苗名/诊断码转换、时序处理、探索性分析；强调“理由”而不是“把每一列都塞进网络”。</td></tr>
+          <tr><td>Section 6 — Python-Netica Implementation Pipeline</td><td>20</td><td>节点命名/JSON/代码不崩（3 分）+ 预处理、EM 学参数、证据推理、模拟退火、泛化性。模板占位符之外不要乱改 CLI。</td></tr>
+          <tr><td>Stage 1 — nBN（朴素贝叶斯网络）</td><td>10</td><td>自己建结构；说明条件独立假设及其现实性问题；prior CPT → EM → SA → inference → testing。</td></tr>
+          <tr><td>Stage 2 — cBN1（因果贝叶斯网络 1）</td><td>20</td><td>自己画因果图，每条重要边解释“为什么直接因果”；处理数据里没有的变量（缺失/潜变量/先验保留）。</td></tr>
+          <tr><td>Stage 3 — eBN（专家网络）</td><td>10</td><td>结构是给的（13 个节点，中间含 Effect_State、Demographic_Risk、Baseline_Risk，最终 Signal）。任务是批判性检查和训练参数，不是照抄。</td></tr>
+          <tr><td>Stage 4 — cBN2（改进版因果网络）</td><td>20</td><td>吸收 eBN 的洞见后重构 cBN1；每个改动写进 model-change table 并给理由。</td></tr>
+          <tr><td>Stage 5 — Decision Network（决策网络）</td><td>10</td><td>加 Decision 节点（Monitor / Investigate / Ban）和 Utility 节点 U；做期望效用最大化（MEU）分析。</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3>2. 数据与五个模型的分工</h3>
+    <ul>
+      <li><b>Dataset A（合成临床监测数据）：</b>用来做<b>参数学习（EM）</b>与预处理，回答“每个变量的分布长什么样”。先探索：疫苗—AESI 组合、时间窗（接种到诊断的间隔）、慢性病、年龄/性别、剂次、疫苗品牌/类型、诊断码等。</li>
+      <li><b>Dataset B（专家调查数据集）：</b>每个疫苗—AESI 组合一行，相当于外部“金标准”参考；用在每个阶段的 <b>SA 参数微调</b>和<b>推理/评估</b>。</li>
+      <li><b>nBN：</b>故意做简单的基线。目标变量（Signal/AESI 风险）与证据变量在给定目标后条件独立。要回答：<i>条件独立假设在这里合理吗？</i>例如年龄、慢性病、疫苗选择在给定目标后真的独立吗？</li>
+      <li><b>cBN1：</b>用因果假设画图，允许祖先→后代的有向边；注意<b>时间上要先因后果</b>（接种在前、诊断在后）。</li>
+      <li><b>eBN：</b>专家给的 13 节点图；先逐项比较节点、边、状态粒度、CPT 数值、数据—模型匹配度，再训练。</li>
+      <li><b>cBN2：</b>把 eBN 里值得吸收的部分纳入，把不认同的部分留下来并写清楚理由。评分更看重推理质量，不是画得和 eBN 一模一样。</li>
+      <li><b>dBN：</b>在合适的 BN 上扩展为决策网络，<code>Decision</code> 三个动作：Monitor（继续监测）、Investigate（投入资源正式调查）、Ban（假设性的最强干预）。</li>
+    </ul>
+  </div>
+
+  <div class="section-card">
+    <h3>3. 硬性规范：不遵守会自动测试失败</h3>
+    <ol>
+      <li><b>Signal 节点名必须精确为 <code>Signal</code>。</b>凡是构造的 BN 里出现“疫苗安全信号/警报/警告”节点，nBN、cBN1、cBN2 以及含该节点的 dBN 都必须用此名；状态可以自己设计，但要在预处理、学习、优化、推理、评估里保持一致。改名字可能导致自动脚本找不到节点。</li>
+      <li><b>状态↔数据映射必须用规定的 JSON 配置格式</b>，通过规定 CLI 传给 preprocessing 程序。连续变量或高基数变量要离散化；目标疫苗/target AESI 也可能需要转换成网络里的状态值。</li>
+      <li><b>CLI 与模板不可乱改。</b>只在明确标识的 placeholder 里补代码；不要破坏 Netica wrapper、参数接口、文件格式与命名。教学团队会用同样的命令行参数复现你的结果。</li>
+      <li><b>泛化性要求：</b>代码要能处理隐藏数据集、任意合法 <code>.dne</code> 网络、任意合法 JSON 映射、任意 <code>target-category</code>、任意证据列子集。<b>硬编码列名、状态值、文件路径或疫苗—AESI 组合</b>会在 hidden case 上直接拿 0 分。</li>
+      <li><b>Preprocessing → Learning → Inference → SA 四段要分开可调用：</b>预处理产生与 BN 状态兼容的数据；EM 只固定结构学 CPT；推理只把“BN 里存在的节点/状态”的证据输入；SA 用 Dataset B 搜索更好的 CPT 与判定阈值，且每次候选 CPT 必须仍是合法条件概率表（每行非负且和为 1）。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>4. 每个 Stage 的五连（a）–（e）怎么做</h3>
+    <p>Section 7–11 的每个模型都按同一节奏走，写报告时建议就按下面五段组织：</p>
+    <ol>
+      <li><b>(a) Build / Inspect structure：</b>写清节点、状态、边与方向。对每条重要边回答“为什么这个变量会直接影响那个变量”。nBN 要说明条件独立假设；eBN 要比较差异；cBN2 要有改动表。</li>
+      <li><b>(b) Initial parameters：</b>用常识/领域知识/文献给合理的先验 CPT，并解释假设。评分不要求与老师 CPT 数值相同，而看假设是否自洽、可辩护。</li>
+      <li><b>(c) Train from Dataset A：</b>先用 JSON 映射把原始列转成节点状态；再用 <b>EM</b> 学参数（有缺失或部分未观测变量时 EM 会迭代期望计数与最大化）。结构固定，保存 Trained BN，命名符合规定。</li>
+      <li><b>(d) Fine-tune with SA on Dataset B：</b>以 Trained BN 为起点，用模拟退火在 CPT 参数空间里搜索，同时搜索把后验概率转成信号决策的阈值。接受准则可写成：Δ 更好则接受；变差则以 $\exp(\Delta/T)$ 的概率接受，温度 $T$ 逐步下降。<b>保存 Tuned BN</b>。</li>
+      <li><b>(e) Inference &amp; Evaluation：</b>读取 case 文件，只把当前 BN 中存在的证据输入，查询目标后验（例如 $P(\text{Signal}=\text{present}\mid \text{evidence})$）。在验证集上报告 <b>error rate</b> 与 <b>log score</b>：error rate 是分类错误比例；log score 对每个样本取真实类别概率的对数（常用平均负对数似然 $-\frac{1}{N}\sum \log p(y_i)$，数值越小/越高分依定义写清），两者都要和阈值设定一致。</li>
+    </ol>
+    <div class="callout-info">
+      <b>流水线记忆：</b>结构（人）→ 先验（人）→ 参数（数据 A / EM）→ 参数微调（数据 B / SA）→ 推理（case）→ 评估（error rate / log score）→ 最终对比表。每个 stage 都要保存 Trained BN 与 Tuned BN 两个版本，报告里两者别混用。
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h3>5. Stage 1 — nBN 逐题拆解</h3>
+    <ul>
+      <li><b>7.1 建结构：</b>先定义预测目标（如是否出现信号/是否为 AESI 病例）、证据变量（AESI、Vaccine、ConVaccine、baseRate、AESIRate 等）、每个节点状态、输出如何成为 signal score/decision。朴素贝叶斯形状：目标节点为父，证据节点为孩子（或按任务约定方向），并解释“给定目标后证据条件独立”。再用现实例子反驳它：年龄、慢性病、疫苗品牌显然可能相关。</li>
+      <li><b>7.2 先验：</b>给各 CPT 合理初始值，并写假设来源。目标是“可辩护”而不是“猜中”。</li>
+      <li><b>7.3 EM 学习：</b>对 Dataset A 做 JSON 映射，固定 nBN 结构学 CPT，保存 Trained nBN。</li>
+      <li><b>7.4 SA 微调：</b>用 Dataset B 搜 CPT 和阈值，保存 Tuned nBN。</li>
+      <li><b>7.5 推理：</b>完成 Section 12 的临床场景查询并填模板。</li>
+      <li><b>7.6 测试：</b>在验证集上算 error rate 与 log score，并解释 nBN 作为 baseline 的局限。</li>
+    </ul>
+  </div>
+
+  <div class="section-card">
+    <h3>6. Stage 2 — cBN1 / Stage 3 — eBN / Stage 4 — cBN2 / Stage 5 — dBN</h3>
+    <h3>cBN1（20 分）</h3>
+    <ol>
+      <li>可用因素：年龄、性别、既往病史、慢性病、疫苗类型/品牌、剂次、接种到诊断时间、同期其他疫苗/药物、生活方式、基础疾病风险。</li>
+      <li>关键难点：<b>有些因素数据集里没有</b>（lifestyle、concomitant medication、concomitant vaccination）。你要选择：删掉、作为潜变量保留用先验、间接估计、或用缺失数据方法，并解释理由。</li>
+      <li>每条重要边回答直接因果；图要满足时间先后、可解释，且明显区别于朴素贝叶斯（至少不是所有证据都只连到目标）。</li>
+      <li>先验 CPT → Dataset A 固定结构 EM → Dataset B SA → inference → testing。</li>
+    </ol>
+    <h3>eBN（10 分）</h3>
+    <ol>
+      <li>先读给定结构：共 13 个节点，概念涉及疫苗产品、目标 AESI、剂次、时间、既往 AESI、人口学、慢性病、接种前诊断负担、地理/情境、Demographic_Risk、Baseline_Risk、Effect_State、疫苗效应量、Signal 等；中间节点包括 <code>Effect_State</code>、<code>Demographic_Risk</code>、<code>Baseline_Risk</code>，最终警报节点是 <code>Signal</code>。</li>
+      <li>比较清单：<b>节点</b>（eBN 有而 cBN1 没有 / 反之；每个都必要吗？漏了什么？）；<b>边</b>（哪些因果不同、哪些难辩护、删掉会产生不现实的条件独立吗？）；<b>状态</b>（粒度太粗/太细、是否与 Dataset A 对得上）；<b>CPT</b>（有没有极端概率、样本够不够、哪些不确定）；<b>数据—模型失配</b>（同概念的状态粒度不一致，必须显式决策如何映射）。</li>
+      <li>不要假设专家网络自动正确；你的批判就是得分点。</li>
+      <li>保持 eBN 结构固定，Dataset A EM 学参数（先解决失配）→ Dataset B SA → 推理 → error rate/log score。</li>
+    </ol>
+    <h3>cBN2（20 分）</h3>
+    <ol>
+      <li>基于 cBN1 + eBN 的洞见重构；<b>不要直接复制 eBN</b>。</li>
+      <li>每个改动写进 model-change table：加/删节点、加/删边、改边方向、合并/拆分状态、改离散化、改 CPT、保留不同意 eBN 的地方；说明理由与预期效果。</li>
+      <li>改结构后给出匹配的新先验 → Dataset A EM → Dataset B SA → inference → testing。用同一验证口径和 cBN1 比较。</li>
+    </ol>
+    <h3>dBN（10 分）</h3>
+    <ol>
+      <li>选择合适 BN 扩展：新增 <code>Decision</code> 节点，动作固定为 <b>Monitor / Investigate / Ban</b>；可再加节点/边，但每个都要理由。</li>
+      <li>新增 <code>U</code> 节点，设计效用时考虑：漏报真实信号的后果、假信号导致的无谓调查、限制疫苗的成本、调查成本、事件严重性强弱、基础疾病风险、不确定性。没有唯一正确效用表，但要自洽可辩护。</li>
+      <li>做 4 个必需决策分析：有慢性病 + 目标疫苗 + 目标 AESI；无慢性病版；在时间风险窗之外；其他特征全缺失。每个 case 都要：输入证据 → 列每个决策的期望效用 → 取 MEU → 解释为何变化/不变 → 回到效用假设检查是否合理。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>7. Section 12 的 7 类推理场景 — 答题模板</h3>
+    <ol>
+      <li>用目标疫苗但诊断不是目标 AESI：求 $P(\text{Signal}\mid \text{目标疫苗, 非目标 AESI})$。</li>
+      <li>用替代疫苗且诊断目标 AESI：比较所有 Vaccine 状态的 $P(\text{Vaccine}=\text{state}\mid \text{证据})$，给出最高者及概率。</li>
+      <li>目标疫苗 + 目标 AESI，但慢性病未记录：查 $P(\text{ChronicDisease category}\mid \text{证据})$。</li>
+      <li>有慢性病 + 目标 AESI，但疫苗品牌未知：查最可能的品牌/类型及后验。</li>
+      <li>目标疫苗 + 目标 AESI，但慢性病信息缺失：与第 3 题类似，注意证据集合不同不要混。</li>
+      <li>时间窗之外 + 目标疫苗 + 目标 AESI：求 Signal 后验，并与“同样病人在风险窗内”的结果对照。</li>
+      <li>有慢性病 + 目标疫苗但诊断非目标疾病：求 Signal 后验。</li>
+    </ol>
+    <p><b>统一写法：</b>证据里明确列出的才输入；如果某个概念在网络中没有对应节点，要写“该概念无节点”，并说明实际做的是最接近的合法查询；每个概率都附模型版本（Trained 还是 Tuned）。</p>
+  </div>
+
+  <div class="section-card">
+    <h3>8. 常见失分点速查</h3>
+    <ul>
+      <li>Signal 节点名写成 SignalRisk、Alert、signal 等 → 自动脚本找不到。</li>
+      <li>把原始列名写死或用固定路径 → hidden case 0 分。</li>
+      <li>预处理时没有按 JSON 映射，连续变量没离散化，状态与 BN 不一致。</li>
+      <li>EM 学习时擅自改结构（除非题目要求）；SA 后 CPT 行和不为 1。</li>
+      <li>报告里只贴结果不写设置/理由；eBN 只照抄不比较；cBN2 改动没有表。</li>
+      <li>推理时把网络里不存在的变量也强行当证据，或漏填指定证据；Trained/Tuned 混着报。</li>
+      <li>决策分析只给结论，不列各动作期望效用，也没检查效用假设。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="section" id="a4-guide">
+  <h2>Assessment 4 逐题讲解 — Machine Learning Laboratory（100 分）</h2>
+  <div class="callout-info">
+    <b>分数结构：</b>Q1 Breast Cancer 分类 52 分 + Q2 Postoperative 分类 36 分 + Q3 ABS 回归 12 分 = 100 分。总要求：<b>手算必须写出过程</b>（可借助 WEKA/表格数实例，但 entropy、probability、distance、MAE、RMSE 计算必须展示）；<b>报 WEKA 结果必须写清设置</b>（如 minNumObj、K、距离加权、归一化）；<b>模型比较必须引用自己得到的数字</b>。只接受打字文本，扫描/手写解释自动拒收。Week 12 lab 有面试且影响通过与否。截止时间与规则以 Moodle 为准。
+  </div>
+
+  <div class="section-card">
+    <h3>Q1 — Breast Cancer Wisconsin 分类（52 分）</h3>
+    <p>数据集 <code>breast-cancer-wisconsin.arff</code>：每个实例是一个乳腺肿块，9 个细胞学预测属性（Clump Thickness、Uniformity of Cell Size、Uniformity of Cell Shape、Marginal Adhesion、Single Epithelial Cell Size、Bare Nuclei、Bland Chromatin、Normal Nucleoli、Mitoses），类别 benign / malignant。</p>
+
+    <h3>1.1 Data Exploration（2 + 2 = 4 分）</h3>
+    <ol>
+      <li><b>(a) 最有预测力的属性：</b>打开 WEKA 的 <b>Visualize</b> 面板，逐个看属性—类别散点/分布。若某属性上 benign 点与 malignant 点沿轴分得很开，说明判别力强。回答时点名具体属性并描述“哪一类集中在哪一侧/是否重叠”，不要只写“Uniformity 最重要”。</li>
+      <li><b>(b) 类别分布与可分性：</b>看类别直方图（benign 通常略多）以及二维散点中两类是否混在一起。结论要分两点：类别是否平衡（若 65% 左右，多数类基准准确率约 65%）；可分性是否高（部分属性区分明显但仍有重叠，所以不是平凡任务）。</li>
+    </ol>
+
+    <h3>1.2 Model Building and Evaluation（40 分）</h3>
+    <p>统一用 <b>10-fold cross-validation</b>；J48 至少试两个 <code>minNumObj</code>（默认 2）；IBk 至少试三个 K（默认 1）。</p>
+    <h3>(a) J48（C4.5 决策树）22 分</h3>
+    <ol>
+      <li><b>i. 树根附近用了哪些属性（2 分）：</b>从上往下读 WEKA 输出树，列出前几层分裂属性；说明越靠近根越先在全局上区分数据，因此重要性/整体判别力更高（但注意相关属性可能互相替代）。</li>
+      <li><b>ii. 追踪给定实例（3 分）：</b>把 9 个值依次代入树：<code>Clump Thickness=8, Uniformity of Cell Size=8, Uniformity of Cell Shape=7, Marginal Adhesion=5, Single Epithelial Cell Size=7, Bare Nuclei=10, Bland Chromatin=9, Normal Nucleoli=7, Mitoses=1</code>，记录每次比较走左/右，最终叶子类别就是预测。解释是否符合直观看待（多数属性偏高 → 倾向 malignant）。</li>
+      <li><b>iii. 根分裂手算（10 分，核心）：</b>从 WEKA 输出找根条件（例如 <code>Uniformity of Cell Size &lt;= 2</code> 之类），并数出两侧 benign/malignant 数量。
+        <ul>
+          <li>分裂前熵：$H(S)=-\sum_k p_k\log_2 p_k$，其中 $p_k$ 是类别 k 的占比。</li>
+          <li>分裂后加权熵：$H_{\text{after}}=\frac{|S_L|}{|S|}H(S_L)+\frac{|S_R|}{|S|}H(S_R)$。</li>
+          <li>信息增益：$IG=H(S)-H_{\text{after}}$。</li>
+          <li>另选一个 1.1(a) 里看起来有预测力但不是根的属性，自己选合理阈值，数两侧类别数，同样算 $IG$。</li>
+          <li>分裂信息：$SplitInfo=-\sum_{v}\frac{|S_v|}{|S|}\log_2\frac{|S_v|}{|S|}$；增益率：$GainRatio=\frac{IG}{SplitInfo}$。</li>
+          <li>对比 IG 排序与 Gain Ratio 排序：若某属性 IG 高但 SplitInfo 也很大（分裂极碎），Gain Ratio 会惩罚它，从而解释为什么 J48 的根选择可能偏好“分裂更均衡”的属性。</li>
+        </ul>
+      </li>
+      <li><b>iv. 最佳树配置精度 + 混淆矩阵（4 分）：</b>写出所选 <code>minNumObj</code>、10-fold 准确率，并把混淆矩阵四个格子解释成 TP/FP/FN/TN（以 malignant 为正类），说明主要错在哪一类。</li>
+      <li><b>v. 两个 minNumObj 比较（3 分）：</b>列出两棵树的大小（叶子数/深度/节点数）与准确率。较小的 minNumObj 往往树更大、训练细节更多、可能过拟合；用“树结构 + 交叉验证结果”做证据，不要只背理论。</li>
+    </ol>
+    <h3>(b) Naïve Bayes 10 分</h3>
+    <ol>
+      <li><b>i. 手算后验（5 分）：</b>从 WEKA 输出取 class prior 与各属性的条件概率分布。对同一个实例：
+        $$P(C=c\mid x)\propto P(C=c)\prod_{j=1}^{9}P(x_j\mid C=c)$$
+        分别算 benign 与 malignant 的未归一化值，再归一化：
+        $$P(C=c\mid x)=\frac{P(C=c)\prod_j P(x_j\mid C=c)}{\sum_{c'}P(C=c')\prod_j P(x_j\mid C=c')}$$
+        注意连续属性 WEKA 会用高斯/分箱，若输出给的是离散概率直接乘；要展示每一步因子的来源和数值。</li>
+      <li><b>ii. 准确率、混淆矩阵与 WEKA 对该实例的预测（3 分）：</b>写 10-fold 准确率，解释混淆矩阵；再引用 WEKA 自己在该实例上的预测类别与概率，并与手算比较是否一致。</li>
+      <li><b>iii. 两个可能违反独立性的属性（2 分）：</b>例如 Uniformity of Cell Size 与 Uniformity of Cell Shape 明显相关（都由细胞形态决定），Bare Nuclei 与 Clump Thickness 也可能相关。说明 NB 把相关证据重复计数，会让后验概率过度自信（过分接近 0/1），不一定改变类别但影响概率校准。</li>
+    </ol>
+    <h3>(c) k-NN / IBk 8 分</h3>
+    <ol>
+      <li><b>i. 手算五个最近邻（4 分）：</b>用 <b>原始欧氏距离</b>：
+        $$d(x,z)=\sqrt{\sum_{j=1}^{9}(x_j-z_j)^2}$$
+        对同一实例逐行算（可用表格/WEKA 找候选，但距离公式要写）。列出最近三个的完整计算（各维差值平方、求和、开方）以及第四、第五邻的距离和类别；对 $k=3$ 取多数类得预测。</li>
+      <li><b>ii. k=1/3/5 比较（2 分）：</b>分别用前 1、前 3、前 5 邻投票。若 k 变大后预测变化，说明近邻里类别混合，局部结构与更大范围结构给出不同答案：k 小方差大、k 大方差小但可能平滑掉边界。</li>
+      <li><b>iii. 最佳 K 的 accuracy 与混淆矩阵（2 分）：</b>写出最佳 <code>K</code>（你试的至少三个值之一）及其他设置（距离加权否），给 accuracy 和混淆矩阵解释。</li>
+    </ol>
+    <h3>1.3 Model Comparison 8 分</h3>
+    <ol>
+      <li><b>(a) 比较表（5 分）：</b>列 J48（最佳 minNumObj）、NB、IBk（最佳 K）三行，列 accuracy、precision、recall、F-score，并注明配置（prec/recall/F 以哪个类为正类要一致，WEKA 默认按类别顺序加权平均）。</li>
+      <li><b>(b) 谁最好 + 原因（3 分）：</b>引用表里的实际数字判断；解释通常树模型能利用属性交互、NB 受独立假设限制、k-NN 受距离度量和维度影响。不能只说“因为理论上……”</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>Q2 — Postoperative Patient 分类（36 分）</h3>
+    <p>数据集 <code>postoperative-patient-data_simplified.arff</code>：7 个术后状态预测属性 + 类别 S（可出院）/ A（需留院）。</p>
+    <h3>2.1 数据表示与探索（2 + 3 + 5 = 10 分）</h3>
+    <ol>
+      <li><b>(a) WEKA 表示与语义顺序（2 分）：</b>看 ARFF 头，7 个预测属性在 WEKA 里存成 <b>nominal</b>（离散字符串，如 low/mid/high、stable/mod-stable/unstable）。语义上这些等级有自然顺序，但 nominal 只当成无序类别，这是“存储表示”和“语义含义”的差别。</li>
+      <li><b>(b) 序数编码（3 分）：</b>给每个属性的每个等级排成有序值（例如 low=0, mid=1, high=2；或 good/mid/poor 等按数据字典排），类别 S/A 保持 nominal，写成第二个 ARFF 文件并放进 zip。指出局限：把有序类别当等距数字，假设 0→1 与 1→2 的“距离”相同，现实中不一定；而且缩放后距离权重会变化。</li>
+      <li><b>(c) 两种表示下的最近邻（5 分）：</b>查询病人 L-CORE=mid, L-SURF=low, L-O2=good, L-BP=high, SURF-STBL=stable, CORE-STBL=stable, BP-STBL=mod-stable。
+        <ul>
+          <li><b>表示 A（原始 nominal + Jaccard）：</b>每个属性=值形成 active indicator；7 个属性共有 14 个 indicator，匹配了 m 对则交叠 2m、并集 14-m，于是 $J=\frac{m}{14-m}$（注意题目給的形式），距离 $d_J=1-J$。逐行数 m 算距离，找最近 3 个并报类别。</li>
+          <li><b>表示 B（序数 + 缩放到 [0,1] + 欧氏）：</b>先用 2.1(b) 编码，把每个属性按 $(x-\min)/(\max-\min)$ 缩到 [0,1]（WEKA IBk 保持数值归一化开启），再算 $d=\sqrt{\sum (x_j-z_j)^2}$。展示最近一个的完整计算，第二、第三只报距离；比较两种表示得到的 3 个邻居重叠多少、k=3 预测是否一致，解释距离度量与编码如何改变“相似”。</li>
+        </ul>
+      </li>
+    </ol>
+    <h3>2.2 建模与评估（20 分，10-fold CV）</h3>
+    <ol>
+      <li><b>(a) J48（5 分）：</b>试至少两个 minNumObj；列出主变量、解释 minNumObj 含义（叶子最少样本数，越大树越简化越强正则化）；给最佳准确率并与“永远预测多数类”的基准准确率比较，解释混淆矩阵为何不同。</li>
+      <li><b>(b) Naïve Bayes（8 分）：</b>
+        <ul>
+          <li>i. 解释 WEKA 概率分布表（以 BP-STBL 为例）：每行是给定类别下该属性取各值的条件概率，WEKA 对 nominal 做平滑（避免 0 概率）并可能把缺失单独处理；说明数值是 P(attribute value | class)。</li>
+          <li>ii. 手算同一病人的 $P(S\mid x)$ 与 $P(A\mid x)$：先验 × 各属性似然连乘，再归一化，写出先验、各因子和最终值。</li>
+          <li>iii. 报 NB 准确率、混淆矩阵，以及 WEKA 对该病人的预测与概率，和手算核对。</li>
+        </ul>
+      </li>
+      <li><b>(c) IBk 表示效应（7 分）：</b>
+        <ul>
+          <li>i. 在 nominal 与 ordinal 两个版本上各跑 4 个配置：K=1、K=5 ×（无距离加权 / 1/distance 加权），共 8 行表，列 accuracy、precision、recall、F-score；ordinal 版保留 WEKA 数值归一化；每个表示选出最佳配置。</li>
+          <li>ii. 回答表示变化是否实质影响性能和混淆矩阵，引用 8 行数字和 2.1(c) 的邻居分析。解释为什么距离算法对表示特别敏感：编码决定谁离谁近，等距编码/缩放会放大或压缩某些属性差异。</li>
+        </ul>
+      </li>
+    </ol>
+    <h3>2.3 模型与表示比较（6 分）</h3>
+    <ol>
+      <li><b>(a) 汇总表（3 分）：</b>四行：最佳 J48、NB、nominal 最佳 IBk、ordinal 最佳 IBk；列 accuracy/recall/precision/F 与设置。</li>
+      <li><b>(b) 选哪个 + 表示是否“概念正确”（3 分）：</b>用汇总指标和混淆矩阵选组合。强调预测更好并不证明序数编码在概念上正确：可能只是缩放后更适合这个数据集/样本，编码假设（等距、单调）仍需领域论证。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>Q3 — ABS 经济数据回归与时间泛化（12 分）</h3>
+    <p>数据集 <code>abs.arff</code>，目标变量是失业率（unemployment rate），只取 <b>1986–2006 的完整行</b>。核心是比较随机 10-fold CV 与按时间切分的训练/测试。</p>
+    <ol>
+      <li><b>1. 时间切分 + 拟合回归（2 分）：</b>训练集 1986–2000，测试集 2001–2006，分别导出两个 ARFF 放进 zip；WEKA LinearRegression 默认设置，报告回归方程与被保留的预测变量（系数接近 0/被剪枝的属性不会出现）。</li>
+      <li><b>2. 预测与 MAE/RMSE（4 分）：</b>对 2001–2006 每年算：
+        $$e_t=y_t-\hat{y}_t,\quad |e_t|,\quad e_t^2$$
+        表格列 year、observed、predicted、absolute error、squared error；再算
+        $$\text{MAE}=\frac{1}{n}\sum_{t}|e_t|,\qquad \text{RMSE}=\sqrt{\frac{1}{n}\sum_{t}e_t^2}$$
+        并展示至少一年的完整代入过程。</li>
+      <li><b>3. 对比 10-fold CV（2 分）：</b>对 1986–2006 全数据跑 LinearRegression 10-fold CV，比较其 MAE/RMSE 与 2 的时间外测试 MAE/RMSE。解释：随机 CV 让未来年份参与训练、测试点与训练点时间相近，容易乐观；时间切分模拟真实预测未来，通常更严格，经济数据有趋势/结构变化时差异明显。</li>
+      <li><b>4. 去掉 Year 再跑（3 分）：</b>训练/测试都移除 Year，报告新回归式和 MAE/RMSE，与含 Year 模型比较。解释系数与预测变量的性质：若 Year 捕捉时间趋势，样本外未来年份可能外推失败；去掉 Year 后的模型更依赖经济指标，泛化可能变好或变差，以数字说明。</li>
+      <li><b>5. 预测 2010（1 分）：</b>选更有辩护力的模型算 2010 预测；写一条谨慎理由：外推超出训练区间、经济结构变化、缺失/滞后变量、预测区间不确定性等。</li>
+    </ol>
+  </div>
+</div>
+
+<div class="section" id="krr-guide">
+  <h2>Advanced KRR Assignment 逐题讲解 — 命题逻辑 + 增强推理 + 一阶归结（100 分）</h2>
+  <div class="callout-info">
+    <b>结构：</b>Q1 Propositional Logic（25 分）+ Q2 Enhanced Forward/Backward Reasoning（35 分）+ Q3 First-Order Logic Resolution（40 分）= 100 分。<b>提示：</b>原始 PDF 的部分逻辑联结词在文本抽取时会丢失，做题前一定对照 Moodle 原版 PDF 的符号；下面给的是每一步的方法、判定标准与自检方式。具体规则以 Moodle 与教学团队最新通知为准。
+  </div>
+
+  <div class="section-card">
+    <h3>Q1 — Propositional Logic：语义分类与 CNF（25 分）</h3>
+    <p>题面给三个公式 $\Phi_1,\Phi_2,\Phi_3$（原 PDF 中联结词以符号显示）。</p>
+    <h3>(a) Semantic classification（7 分）</h3>
+    <ol>
+      <li>每个公式归入三类之一：<b>valid（永真）</b>、<b>satisfiable but not valid（可满足但非永真）</b>、<b>unsatisfiable（不可满足）</b>。</li>
+      <li>判定顺序：先找一组赋值使公式为假 → 若找到说明不是 valid；再找一组赋值使公式为真 → 若找到则 satisfiable-not-valid；若无论如何都假则 unsatisfiable；若无论如何都真则 valid。</li>
+      <li>可用真值表/推演：对变量个数 n 列 $2^n$ 行（或用等价变换）。每个“可满足但非永真”公式必须同时给出<b>一个满足赋值</b>和一个<b>证伪赋值</b>，并简要说明为什么；valid/unsatisfiable 要说明理由（如等价化简为 True/False、或关键矛盾）。</li>
+      <li>自检：赋值必须覆盖公式中所有变量；对“证伪赋值”公式整体必须为 F；对“满足赋值”整体必须为 T。</li>
+    </ol>
+    <h3>(b) CNF 与 Horn 标注（11 分）</h3>
+    <ol>
+      <li>标准 CNF 转换顺序：
+        <ol>
+          <li>消去等价 $\leftrightarrow$：$A\leftrightarrow B\equiv(A\to B)\land(B\to A)$（或 $(A\land B)\lor(\neg A\land\neg B)$）。</li>
+          <li>消去蕴含 $\to$：$A\to B\equiv\neg A\lor B$。</li>
+          <li>把否定内推（De Morgan + 双重否定）：$\neg(A\lor B)\equiv\neg A\land\neg B$，$\neg(A\land B)\equiv\neg A\lor\neg B$，$\neg\neg A\equiv A$。</li>
+          <li>对析取分配律：$A\lor(B\land C)\equiv(A\lor B)\land(A\lor C)$。</li>
+          <li>化为子句集：每个合取项是一条子句；用 $\{...\}$ 或 $(...)$ 统一写法，删掉重复量词/重言子句（含 $x\lor\neg x$ 的整条子句可以删）。</li>
+        </ol>
+      </li>
+      <li>题面特别要求对某个派生蕴含（形如 $(B\to C)\to D$）标出用到的等价规则。示范：$(B\to C)\to D\equiv\neg(\neg B\lor C)\lor D\equiv(B\land\neg C)\lor D\equiv(B\lor D)\land(\neg C\lor D)$。每一步注明：蕴含消去、De Morgan、分配律。</li>
+      <li>每条子句标 <b>H（Horn）</b> 或 <b>NH（非 Horn）</b>：子句里<b>至多一个正文字面量</b>就是 Horn（0 个正文字面量是 goal clause，1 个是 definite clause）；出现 2 个或以上未取反的变量就是 NH。</li>
+      <li>自检：可用真值表或代数验证等价；子句数量/文字顺序不影响等价，但不能漏项。</li>
+    </ol>
+    <h3>(c) 在公式里假设 $F=$ 某真值（7 分）</h3>
+    <ol>
+      <li>(i) 把 F 的固定真值代回三个公式，化简后重新判断是否 satisfiable：只需找到/排除其余变量的赋值。若原公式在 F 真假两种情况下都可满足，固定后仍可满足；若仅靠 F 的另一种真值才可满足，则固定后可能 unsat。必须给理由或赋值。</li>
+      <li>(ii) 判断 A、B 的必真值：在满足约束的所有赋值中检查 A、B 是否恒真/恒假/不定。方法：把已固定 F 以及可满足条件作为前提，用真值表或逻辑蕴含检验；例如若能推出 $F\land\Phi\models A$，则 A 必真；若能推出 $F\land\Phi\models\neg A$，则 A 必假；两者都不成立则不定。写清推导步骤而不只给结论。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>Q2 — Enhanced Forward/Backward Reasoning（35 分）</h3>
+    <h3>Q2.1 逻辑翻译（15 分）</h3>
+    <p>符号表：S=Sick, V=likely to Vomit, P=looks Pale, T=Thirsty, H=High Temperature, NS=Not Slept well, NF=Not Feel well, F=Fever, W=drinks Water, E=Exhausted, A=Allergy, M=Muscle Pain。规则翻译示例：</p>
+    <div class="table-responsive">
+      <table class="compare-table">
+        <thead><tr><th>编号</th><th>英文</th><th>命题逻辑写法</th></tr></thead>
+        <tbody>
+          <tr><td>R1</td><td>pale ∧ thirsty ∧ not slept → sick</td><td>$P\land T\land NS\to S$</td></tr>
+          <tr><td>R2</td><td>fever → high temperature</td><td>$F\to H$</td></tr>
+          <tr><td>R3</td><td>high temperature → thirsty</td><td>$H\to T$</td></tr>
+          <tr><td>R4</td><td>exhausted → not slept</td><td>$E\to NS$</td></tr>
+          <tr><td>R5</td><td>not slept → pale</td><td>$NS\to P$</td></tr>
+          <tr><td>R6</td><td>pale → drink water</td><td>$P\to W$</td></tr>
+          <tr><td>R7</td><td>muscle pain → not feel well</td><td>$M\to NF$</td></tr>
+          <tr><td>R8</td><td>allergy if sneeze in spring</td><td>前提中“打喷嚏/春天”没有符号 → 按题意忽略（或说明无法翻译）</td></tr>
+          <tr><td>R9</td><td>not thirsty ∧ slept well → (not vomit ∨ drink water)</td><td>$\neg T\land\neg NS\to\neg V\lor W$</td></tr>
+          <tr><td>R10</td><td>not exhausted ∧ not thirsty → (might feel well ∨ drink water)</td><td>$\neg E\land\neg T\to(\text{feel well})\lor W$；“feel well”即 $\neg NF$，所以 $\neg E\land\neg T\to\neg NF\lor W$</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>注意：</b>“does not feel well”=NF，所以“feel well”是 $\neg NF$；“slept well”是 $\neg NS$；“not thirsty”是 $\neg T$。R8 中 sneeze/spring 不在符号表，题目明确说没有符号的可忽略。写答案时每条规则保留原编号并明确“if…then…”的前件与后件。</p>
+
+    <h3>Q2.2 Forward Chaining（8 分）</h3>
+    <p>初始事实：F（fever）、E（exhausted）。目标：S。按 lab 的表格格式逐步写“第几轮、匹配哪条规则的哪些前提、新增哪个事实”：</p>
+    <ol>
+      <li><b>第 1 轮：</b>R2 前提 F 满足 → 推出 H；R4 前提 E 满足 → 推出 NS。</li>
+      <li><b>第 2 轮：</b>R3 由 H 推出 T；R5 由 NS 推出 P。</li>
+      <li><b>第 3 轮：</b>R6 由 P 推出 W（与目标无关但会生成）；R1 的 P、T、NS 现在都成立 → 推出 S。</li>
+      <li><b>停止：</b>S 已加入知识库（目标达成）。如果没有“目标达成即停”而是一轮内尽量触发，R6 也可能更早/同时出现；关键是记录每轮触发集合与新增事实。</li>
+    </ol>
+
+    <h3>Q2.3 Backward Chaining（8 分）</h3>
+    <p>从目标 S 反向展开证明树，按 lab 格式写：</p>
+    <ol>
+      <li>目标 S：唯一相关规则 R1，产生三个子目标 P、T、NS。</li>
+      <li>证 T：由 R3 得子目标 H；由 R2 得子目标 F；F 是初始事实 → T 成立。</li>
+      <li>证 NS：由 R4 得子目标 E；E 是初始事实 → NS 成立。</li>
+      <li>证 P：由 R5 得子目标 NS；NS 已证 → P 成立。</li>
+      <li>三个子目标全成立 → R1 成立 → S 成立。注意子目标顺序可任选，但要显示回溯与“已证”缓存，避免重复证明。</li>
+    </ol>
+
+    <h3>Q2.4 Discussion（4 分）</h3>
+    <ol>
+      <li><b>(i) Forward chaining 会提前停吗？为什么？</b>会：目标 S 一旦在第 3 轮推出就停止；此外 R7/R8/R9/R10 前提依赖 M、未定义符号、$\neg T$、$\neg E$ 等，在当前事实（F、E）下不触发；R9/R10 还含否定前提与析取结论，会带来额外分支/噪声，使“欺骗性规则”看起来相关却不推进 S。写清是“目标驱动停止”，不是所有规则都触发完。</li>
+      <li><b>(ii) 加入 $\neg M$ 或 A 会改善推理吗？为什么？</b>不会改善目标 S 的推理：规则库中没有以 $\neg M$ 或 A 为前提、能通向 S 的规则（R7 由 M 推 NF，R8 由未定义前提推 A），加入它们只会增加知识库内容/潜在分支，不会让 S 更快或更早被推出；对“是否 sick”的证明没有帮助。若说可能影响则要说明是无帮助的额外事实。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>Q3 — First-Order Logic 多子句归结（40 分）</h3>
+    <p>题面给 7 条带量词的前提和结论 $G:\exists x\,P(x)$；目标是用归结反证（resolution refutation）判断前提是否蕴含 G。</p>
+    <h3>(a) 所有前提与 $\neg G$ 化为子句 CNF（16 分）</h3>
+    <ol>
+      <li><b>消去蕴含/等价</b>：$A\to B\equiv\neg A\lor B$，$A\leftrightarrow B$ 展开为两个方向。</li>
+      <li><b>否定内推</b>：De Morgan，把 $\neg$ 推到原子前（否定范式 NNF）。特别 $\neg G=\neg\exists x P(x)$ 变为 $\forall x\,\neg P(x)$，得到子句 $\{\neg P(x)\}$。</li>
+      <li><b>变量标准化分开（standardisation apart）</b>：不同量词/子句用不同变量名，避免捕获冲突。每步重命名要写明。</li>
+      <li><b>Skolemization</b>：消去存在量词。若 $\exists y$ 在 $\forall x$ 的作用域内，用 Skolem 函数 $f(x)$ 代替 $y$；若前面没有全称量词则用常量（如 $a$）。每个存在量词用新的函数/常量符号。Skolem 化只在“判 satisfiability”意义下等价，不保持逻辑等价，但用于归结反证合法。</li>
+      <li><b>丢掉全称量词</b>（所有剩余变量视为全称量化），用分配律展开为 CNF，拆成子句集合。</li>
+      <li>题面有 7 条前提，每条可能拆成多条子句；给每条子句编号（例如 P1a、P1b…）并标注来源前提，方便后面引用与找冗余。</li>
+    </ol>
+    <h3>(b) Resolution refutation（16 分）</h3>
+    <ol>
+      <li>从 $\neg G$ 的子句 $\{\neg P(x)\}$ 与前提子句集出发，反复选两个子句做归结；每次先做<b>变量重命名</b>使两子句无共同变量（标准化分开），再用<b>最一般合一（MGU）</b>统一互补文字。</li>
+      <li>写法模板：给每步编号、写父句、写替换 $\sigma$、写归结结果子句；例如若有 $\{P(f(x)), \dots\}$ 与 $\{\neg P(y), \dots\}$，MGU 为 $\{y\mapsto f(x)\}$，消去互补对得剩余文字的并集。</li>
+      <li>因子化（factoring）：若同一子句内有可合一的文字，可先合并；也要写替换。</li>
+      <li>若导出空子句 $\square$，说明前提 + $\neg G$ 不可满足 → 前提蕴含 G（yes）。若饱和后没有空子句（且无非可满足子句），则不能证明 entailment（用 Herbrand/ground 实例说明反例）。题目要求展示主要 MGU 与 resolvent，不要跳步。</li>
+      <li>自检每一步：MGU 必须是最一般的（不能特殊化过头）；归结只能消去一对互补文字；每个新子句都来自已有子句。</li>
+    </ol>
+    <h3>(c) 冗余前提（4 分）</h3>
+    <p>在写出的证明里，标记哪些原始编号前提<b>一次都没有被用来推出空子句</b>；对最小证明而言这些就是冗余的。要给出具体依据（证明里用到的前提集合），不要凭感觉。</p>
+    <h3>(d) 去掉前提 6 后 G 是否仍成立（4 分）</h3>
+    <ol>
+      <li>法一：去掉 6 后重跑归结——若仍能推出 $\square$，G 仍是结论；若不能，则 G 不再蕴含。</li>
+      <li>法二：构造反模型/Herbrand 实例，让 1–5、7 全真而 G 假（即某个体满足 $\neg P$）来证明不蕴含；或指出 6 在证明中扮演的关键步骤（例如提供某个正文字面的子句使链条中断）。</li>
+      <li>回答要引用最小证明中前提 6 是否出现：若 6 本质上是冗余的，删掉后证明仍成立；若 6 被用于推出空子句，删掉后需要另外验证，不能直接说“不成立”。</li>
+    </ol>
+  </div>
+</div>
   <div style="text-align: center; margin-top: 24px;">
     <a class="button" href="index.html">← 返回目录</a>
   </div>

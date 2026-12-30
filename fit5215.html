@@ -871,7 +871,8 @@
     <script>
     MathJax = {
       tex: {
-        inlineMath: [['$', '$'], ['\\(', '\\)']]
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
       }
     };
     </script>
@@ -907,6 +908,227 @@
             <li><strong>Assignment 2 — Deep Learning for Sequential Data</strong>：<a href="作业文件/2026-S2/FIT5215/FIT5215_Assignment2_Main_Official.py" target="_blank">Main</a> · <a href="作业文件/2026-S2/FIT5215/FIT5215_Assignment2_RNNs_Official.py" target="_blank">RNNs</a> · <a href="作业文件/2026-S2/FIT5215/FIT5215_Assignment2_Transformers_Official.py" target="_blank">Transformers</a></li>
         </ul>
         <p>模板中的截止时间、评分要求与代码框架请以 Moodle 最新通知为准。</p>
+
+<h2 id="a1-guide">作业讲解一：Assignment 1 — Deep Neural Networks（100 分，占 20%）</h2>
+<div class="callout">
+  <b>提交规则：</b>个人作业，Moodle 提交单个 zip：<code>学生ID_assignment01_solution.zip</code>；内含 <code>Assignment01_solution.ipynb</code> + 导出的 <code>Assignment01_output.html</code> 或 .pdf（+ 需要的额外文件/图片）。模板太大时可拆成 <code>Assignment01_Part1/Part2/Part3_solution.ipynb</code> 三个 notebook，但要连导出文件一起交。用 Colab 时务必保存副本与训练 trace。截止时间与规则以 Moodle 最新通知为准。
+</div>
+
+<div class="week-block">
+  <h3>分数结构总览</h3>
+  <ul>
+    <li><b>Part 1 Theory and Knowledge Questions — 30 分：</b>Q1.1 激活函数（3 分）；Q1.2 ReLU 前馈网络手算（7 分）；Q1.3 二选一（Option 1 10 分 / Option 2 20 分）。</li>
+    <li><b>Part 2 FashionMNIST 前馈网络 — 25 分：</b>Q2.1 可视化 5 + Q2.2 建网训练 5 + Q2.3 网格搜索 5 + Q2.4 熵正则损失 5 + Q2.5 SAM 5。</li>
+    <li><b>Part 3 CNN 与图像分类 — 45 分：</b>Q3.1 <code>YourBlock</code> 6 + <code>YourCNN</code> 6；Q3.2 Mixup 4；Q3.3 CutMix 4；Q3.4 OVA 损失 4；Q3.5 旋转自监督 6；Q3.6 Kaggle 15（超过 boss 模型分别 6/9/12/15 分）。</li>
+  </ul>
+</div>
+
+<div class="week-block">
+  <h3>Part 1 — Q1.1 激活函数（ELU 1.5 分 + GELU 1.5 分）</h3>
+  <p>两道都要：<b>输出范围、求导过程、画函数与导数图</b>。</p>
+  <h4>(a) ELU，$\alpha=0.1$</h4>
+  $$\text{ELU}(x)=\begin{cases}0.1(e^x-1), & x\le 0\\ x, & x>0\end{cases}$$
+  <ul>
+    <li><b>输出范围：</b>当 $x\to-\infty$，$e^x\to0$，ELU $\to -0.1$（取不到，下确界 $-0.1$）；$x\le0$ 时从 $-0.1$ 单调升到 0，$x>0$ 时等于 $x$ 无上界。所以范围是 $(-0.1,\infty)$。</li>
+    <li><b>导数：</b>$x>0$ 时 $(x)'=1$；$x<0$ 时 $(0.1(e^x-1))'=0.1e^x$。在 $x=0$：左导 $0.1e^0=0.1$，右导 $1$，不相等，所以<b>在 0 不可导</b>（但连续）；作图时把 $x=0$ 的左右导数分别画成空心/实心点。代码里可用 <code>where(x&gt;0, 1, 0.1*exp(x))</code>。</li>
+    <li><b>作图：</b>x 轴取 −5 到 3；激活曲线在负半轴平滑趋近 −0.1，正半轴为直线；导数曲线从 0 升到 0.1 后跳到 1。</li>
+  </ul>
+  <h4>(b) GELU $=x\Phi(x)$</h4>
+  <ul>
+    <li>$\Phi(x)=P(X\le x), X\sim N(0,1)$，满足 $0<\Phi(x)<1$，$\Phi'(x)=\phi(x)=\frac{1}{\sqrt{2\pi}}e^{-x^2/2}$（标准正态 PDF）。</li>
+    <li><b>输出范围：</b>约 $(-0.17,\infty)$。$x\to+\infty$ 时 $\Phi\to1$ 所以 GELU $\to+\infty$；$x\to-\infty$ 时 $x\Phi(x)\to$ 从下方趋近 0，在 $x\approx-0.75$ 附近有全局最小值约 $-0.17$。</li>
+    <li><b>导数（乘积法则）：</b>
+      $$\frac{d}{dx}\text{GELU}(x)=\Phi(x)+x\phi(x)=\Phi(x)+\frac{x}{\sqrt{2\pi}}e^{-x^2/2}$$
+      说明两项来源，别漏 $x\Phi(x)$ 的第二项。</li>
+    <li>作图：激活曲线在负半轴轻微下凹后回升，正半轴近似线性；导数曲线从 0 升至约 1.1（峰值）再回落到 1；可用 <code>torch.nn.functional.gelu</code> 对照数值。</li>
+  </ul>
+</div>
+
+<div class="week-block">
+  <h3>Part 1 — Q1.2 ReLU 前馈网络手算（7 分）</h3>
+  <p>题给一个小网络与输入 $x$、真实标签 $y=2$。步骤固定：</p>
+  <ol>
+    <li><b>(a) $h^1(x)$：</b>先算预激活 $\bar h^1=W^1x+b^1$，再逐元素 $h^1=\text{ReLU}(\bar h^1)=\max(0,\bar h^1)$。写出每个神经元乘法求和数值。</li>
+    <li><b>(b) $h^2(x)$：</b>同样 $\bar h^2=W^2h^1+b^2$，$h^2=\text{ReLU}(\bar h^2)$。注意输入换成上一层的输出。</li>
+    <li><b>(c) logit $h^3(x)$：</b>输出层线性变换 $h^3=W^3h^2+b^3$（不加 ReLU）。</li>
+    <li><b>(d) 概率 $p(x)$：</b>softmax $p_i=\frac{e^{h^3_i}}{\sum_j e^{h^3_j}}$；写出 e 指数近似值并检查求和为 1。</li>
+    <li><b>(e) 预测标签：</b>$\hat y=\arg\max_i p_i$；与 $y=2$ 比较，正确/错误。若 $\hat y=2$ 则 correct，否则 incorrect。</li>
+    <li><b>(f) 交叉熵损失：</b>$\text{CE}(1_y,p)=-\sum_{i=1}^M 1\{i=y\}\log p_i=-\log p_y$。这里 $y=2$，所以用 $p_2$（第 2 类对应索引按题目的 0/1/2 约定；如果题中类别是 1-based 则用对应位置，务必核对网络输出神经元编号）。</li>
+    <li><b>(g) 为什么非负、何时为 0：</b>因为 $0&lt;p_i\le1$，$\log p_i\le0$，所以 $-\log p_y\ge0$。只有当预测分布把真实类别的概率压到 1（即 $p_y=1$，其余类 $p_i=0$）时，$-\log 1=0$。一般 $M$ 类同理：CE 是信息论交叉熵，是真实 one-hot 分布与模型预测的 KL 散度差异。</li>
+  </ol>
+  <p><b>得分要求：</b>公式 + 数值都要；建议附 PyTorch 代码核对：<code>F.cross_entropy(logits.unsqueeze(0), torch.tensor([y]))</code>。</p>
+</div>
+
+<div class="week-block">
+  <h3>Part 1 — Q1.3 二选一</h3>
+  <h4>Option 1（10 分）：3→5(ELU)→3 网络，手推前向/反向/SGD</h4>
+  <p>用学号设 <code>torch.manual_seed(student_id)</code> 生成随机 $W^1,b^1,W^2,b^2$，对给定 mini-batch $X,Y$：</p>
+  <ol>
+    <li><b>(a) 预激活 $\bar h^1=XW^{1T}+b^1$：</b>逐样本、逐神经元写矩阵乘。</li>
+    <li><b>(b) $h^1=\text{ELU}(\bar h^1)$：</b>按 Q1.1 的 α=0.1 分段算。</li>
+    <li><b>(c) 预测：</b>输出 logits $z=h^2=h^1W^{2T}+b^2$，softmax 后取 argmax 得 $\hat y$。</li>
+    <li><b>(d) CE 损失：</b>$l=-\frac{1}{B}\sum_{i=1}^B\log p_{i,y_i}$（按模板定义的 batch 均值）；写出每个样本。</li>
+    <li><b>(e) 输出层梯度：</b>对 softmax+CE 常用结论 $\frac{\partial l}{\partial h^2}=\frac{1}{B}(p-1_y)$；然后 $\frac{\partial l}{\partial W^2}=\frac{\partial l}{\partial h^2}h^{1T}$，$\frac{\partial l}{\partial b^2}=\sum_i\frac{\partial l}{\partial h^2}$（按 batch 求和）。</li>
+    <li><b>(f) 隐藏层梯度：</b>先回传 $\frac{\partial l}{\partial h^1}=(W^2)^T\frac{\partial l}{\partial h^2}$，再穿 ELU：$\frac{\partial l}{\partial \bar h^1}=\frac{\partial l}{\partial h^1}\odot \text{ELU}'(\bar h^1)$，其中 $x\le0$ 时 $0.1e^x$，$x>0$ 时 1；最后 $\frac{\partial l}{\partial W^1}=\frac{\partial l}{\partial\bar h^1}X^T$，$\frac{\partial l}{\partial b^1}=\sum_i\frac{\partial l}{\partial\bar h^1}$。</li>
+    <li><b>(g) SGD：</b>$\theta\leftarrow\theta-\eta\frac{\partial l}{\partial\theta}$，η=0.01，对四个参数分别给更新后的数值。注意批量求导的维度和 1/B 因子。</li>
+  </ol>
+  <p>必须给出公式、数值结果与 PyTorch 计算代码；建议手算后用 <code>autograd</code> 对照关键词梯度。</p>
+  <h4>Option 2（20 分）：手写 FFN + 手写优化器（MNIST）</h4>
+  <ul>
+    <li><b>(a) MyLinear（3 分）：</b>声明 <code>self.W</code> 形状 [in,out]（用 <code>nn.Parameter</code> 并使梯度可训练）、<code>self.b</code> [out]；前向 <code>x @ W + b</code>（注意 batch 维度）。</li>
+    <li><b>(b) MyFFN（7 分）：</b><code>create_FFN()</code> 按 <code>[input_size]+hidden_sizes+[num_classes]</code> 堆叠 <code>MyLinear</code>，隐藏层后接 <code>self.act</code>；<code>forward</code> 返回 logits；<code>compute_loss</code> 用 <code>F.cross_entropy(logits,y)</code>；<code>update_SGD / update_SGDwithMomentum / update_AdaGrad</code> 要<b>手动</b>对每个参数做梯度下降更新（不能调用 <code>torch.optim</code>）：SGD 为 $\theta\leftarrow\theta-\eta g$；Momentum 为 $v\leftarrow\mu v+g$，$\theta\leftarrow\theta-\eta v$（或 Nesterov 写法按课纲）；AdaGrad 为 $G\leftarrow G+g^2$，$\theta\leftarrow\theta-\frac{\eta}{\sqrt{G}+\epsilon}g$。每次前向/反向由 PyTorch 自动微分给出梯度，只需手动更新。</li>
+    <li><b>(c)(d) compute_acc / compute_loss（各 2.5 分）：</b>遍历 loader 算 argmax 准确率与平均交叉熵；注意 eval/no_grad。</li>
+    <li><b>(e)(f) 训练 50 epochs（各 2.5 分）：</b>分别用 SGD momentum 与 AdaGrad 训练并报告/对比准确率与损失。注意 <code>zero_grad</code>/清梯度、训练模式与测试模式切换。</li>
+  </ul>
+</div>
+
+<div class="week-block">
+  <h3>Part 2 — FashionMNIST 前馈网络（25 分）</h3>
+  <p>模板设置：<code>torch.manual_seed(1234)</code>；transform = ToTensor + Normalize((0.5,),(0.5,))；把 28×28 展平成 784；训练集 90%/10% 随机划分 train/val；test 单独。评估要看测试集，超参选择看验证集。</p>
+  <ol>
+    <li><b>Q2.1 可视化一个 mini-batch（5 分）：</b><code>images, labels = next(iter(train_loader))</code>；反归一化 <code>img*0.5+0.5</code> 后转 numpy 通道在后，用 matplotlib <code>imshow</code> 拼网格并写类别名。展示代码与输出图。</li>
+    <li><b>Q2.2 架构 784→40(ReLU)→30(ReLU)→10(softmax)（5 分）：</b>用 <code>nn.Sequential</code> 或自定义类；交叉熵损失内部已含 log-softmax，所以网络输出 logits 即可；选优化器（Adam/SGD），<b>训练 50 epochs</b>，每轮记录 train/val loss 与 acc，最后报 test accuracy。检查每层权重形状与参数量。</li>
+    <li><b>Q2.3 网格搜索（5 分）：</b>遍历 $n_1\in\{20,40\}$、$n_2\in\{20,40\}$、act∈{sigmoid,tanh,relu}，共 12 组；每组重建模型、训练（可固定较少 epochs 但说明设置）、在<b>验证集</b>选最佳，再报对应 test 结果。记录表格，不要把 test 当调参依据。</li>
+    <li><b>Q2.4 损失 $CE(1_y,p)+\lambda H(p)$（5 分）：</b>实现 $H(p)=-\sum_i p_i\log p_i$（注意在 log 前加小 epsilon 防 log(0)，并对 batch 取平均），λ=0.1；<code>total = CE + 0.1*H</code>。解释：熵项惩罚过于尖锐的预测分布，起标签平滑/自信度正则作用；训练并报告结果。</li>
+    <li><b>Q2.5 SAM（5 分）：</b>Sharpness-Aware Minimization 两步：① 在当前参数 $\theta$ 处算梯度，构造扰动 $\epsilon=\rho\frac{g}{\|g\|_2}$（逐参数或全局范数依实现），在 $\theta+\epsilon$ 处再算一次梯度；② 用该梯度更新 $\theta\leftarrow\theta-\eta\nabla L(\theta+\epsilon)$。即每个 batch 需两次 forward/backward，记得 <code>zero_grad</code> 与恢复参数或正确管理计算图；论文默认 $\rho=0.05$。把 SAM 用于 Q2.3 最佳架构，比较结果并给代码 + 训练证据。</li>
+  </ol>
+</div>
+
+<div class="week-block">
+  <h3>Part 3 — CNN 与图像分类（45 分）</h3>
+  <p>数据集：约 10,000 张、20 类动物图片（每类约 500 张），resize 到 3×64×64；训练/验证 90%/10%；模板提供 <code>compute_loss</code>、<code>compute_acc</code>、<code>fit</code>（返回 history：val_loss/val_acc/train_loss/train_acc），默认 Adam lr=0.001 + CrossEntropyLoss。Q3.1–3.5 要求基于你写的 <code>YourBlock</code>/<code>YourCNN</code>；若偷懒用 labs 的 MiniVGG，<b>3.1 和 3.2 得 0 分</b>。</p>
+  <h4>Q3.1 YourBlock（6 分）+ YourCNN（6 分）</h4>
+  <ul>
+    <li><b>YourBlock 结构：</b><code>[conv, batch norm, activation, conv, batch norm, activation, max pool, dropout]</code>。所有 conv：kernel (3,3)、stride (1,1)、padding=1（保持 H,W）；max pool：kernel 2、stride 2、padding 0（H,W 减半）。<code>batch_norm=False</code> 时跳过 BN。<code>drop_rate</code> 是 <b>keep probability</b>（要转成 PyTorch <code>Dropout(p=1-drop_rate)</code>，<code>drop_rate=0.0</code> 时不用 dropout，注意别搞反）。</li>
+    <li><b>skip connection：</b>当 <code>use_skip=True</code>，由于本 block 把空间尺寸减半且通道从 in→out 变化，用 <code>1×1 Conv2d</code>、<code>stride=2</code> 把输入投影到 out 通道与一半空间，然后与主分支输出相加：<code>out = main + skip(x)</code>（可再按课程约定加激活）。忽略 skip 不能拿满分。</li>
+    <li><b>YourCNN：</b>输入 3×64×64，按 <code>list_feature_maps</code> 依次接多个 YourBlock（通道数 3→16→32→64），每个 block 空间减半，最后 <b>AdaptiveAvgPool2d((1,1))</b> GAP 得 [B,64,1,1] 压成向量，接 <code>nn.Linear(64, num_classes)</code>。可加 dropout/展平。打印 <code>summary</code> 检查每层形状。</li>
+    <li><b>训练：</b>模板示例 <code>my_cnn = YourCNN(list_feature_maps=[16,32,64], use_skip=True)</code>；用 <code>fit(model=my_cnn, ..., num_epochs=..., verbose=False)</code> 训练并画 loss/acc 曲线证明收敛。</li>
+  </ul>
+  <h4>Q3.2 Mixup（4 分）</h4>
+  <p>对一个 batch 的输入和 one-hot 标签做线性插值：$\lambda\sim\text{Beta}(\alpha,\alpha)$（如 α=0.2 或 1.0 与论文一致），$\tilde x=\lambda x_i+(1-\lambda)x_j$，$\tilde y=\lambda y_i+(1-\lambda)y_j$（标签为 soft 概率/one-hot 混合）；损失改为混合交叉熵 $-\tilde y^T\log p(\tilde x)$（或逐类加权）。注意不能再用普通 int label 的 CE。实现于训练循环，用 <code>YourCNN</code> 训练，报告并评论验证/测试准确率变化与原因（改善泛化、平滑决策边界）。</p>
+  <h4>Q3.3 CutMix（4 分）</h4>
+  <p>随机取两张图与比例 λ（从 Beta 采样），按 $\sqrt{\lambda}$ 算裁剪框，把图像 B 的区域贴到 A，标签按面积比例 $\tilde y=\lambda y_A+(1-\lambda)y_B$（λ 用实际粘贴面积比）。保持图像与标签一致，训练 <code>YourCNN</code>，比较结果并评论（保留局部信息、鼓励关注非最显著区域等）。</p>
+  <h4>Q3.4 OVA 损失（4 分）</h4>
+  <p>输出层不再 softmax，改为对每个 logit 做 sigmoid：$p_i=\sigma(h_i)$。对真实类 y 想最大化 $p_y$，对其它类最小化 $p_i$，损失：</p>
+  $$L_{\text{OVA}}=-\log p_y-\sum_{i\ne y}\log(1-p_i)$$
+  <p>可用 <code>BCEWithLogitsLoss</code> 对 one-hot 目标直接算二分类交叉熵（数值更稳），与手写公式等价。用同一模型分别以 CE 与 OVA 训练，比较准确率/收敛/概率含义：OVA 各类独立，不要求概率和为 1。</p>
+  <h4>Q3.5 旋转自监督辅助损失（6 分）</h4>
+  <ul>
+    <li>对每个 batch 图像分别旋转 0°/90°/180°/270°，对应标签 0/1/2/3（可用 <code>torch.rot90</code> 按 dim 旋转，注意通道维最后/按张量布局）。</li>
+    <li>在 CNN 倒数第二层（GAP 后的特征/全连接前）加一个额外分类头，输出 4 类旋转角。</li>
+    <li>总损失 $L=CE_{\text{class}}+\lambda\cdot CE_{\text{rotation}}$，λ 自选（如 0.1 或 1.0），在报告写清；训练并比较有/无辅助损失结果，解释自监督任务为何能学到更有用的表示、相当于正则化。</li>
+  </ul>
+  <h4>Q3.6 Kaggle 比赛（15 分）</h4>
+  <p>用最佳模型或新模型预测测试集，必须<b>超过</b>官方 base/boss 模型阈值才拿分：超过第 1/2/3/4 个 boss 分别得 6/9/12/15 分；进全班前 10 有证书。注意遵守比赛规则与提交格式；模板给 starter notebook 与 Clayton/Malaysia 两个链接。报告要写模型结构、训练设置、公共/私有榜分数与可复现步骤。</p>
+</div>
+
+<h2 id="a2-guide">作业讲解二：Assignment 2 — Deep Learning for Sequential Data（100 分，占 20%）</h2>
+<div class="callout">
+  <b>三本 notebook 的结构：</b>① <b>Main</b>（30 分）= Section 1 RNN 基础手写（10）+ Part 1 Word2Vec（10）+ Part 2 Text CNN（10）；② <b>RNNs</b>（40 分）= Part 3（3.1 三种 cell 16 + 3.2 嵌入矩阵微调 12 + 3.3 Attention 12）；③ <b>Transformers</b>（30 分）= Part 4（4.1 Transformer 分类器 10 + 4.2 Prefix tuning 10 + 4.3 最佳模型 10）。三个 notebook 都要 <code>.ipynb</code> + 导出 <code>.html</code>，打包 <code>学生ID_assignment02_solution.zip</code>。数据为 5,500 道题、6 类的文本分类；模板中的 <code>dm</code>（TextDataManager）已提供 <code>vocab_size、num_classes、max_seq_len、word2idx、train_loader、valid_loader、test_loader、str_questions、numeral_labels</code> 等。截止/规则以 Moodle 为准。
+</div>
+
+<div class="week-block">
+  <h3>Notebook 1 — Section 1：手写多时间步 RNN（10 分）</h3>
+  <p>给定 <code>inputs</code> 形状 [batch_size=8, seq_len=4, input_size=5]，<code>hidden_size=3</code>，<code>num_classes=3</code>，<code>random_labels</code> [8]。全过程不用 <code>nn.RNN</code>，手写参数和循环：</p>
+  <ol>
+    <li><b>(1) 声明参数（2 分）：</b>$U\in\mathbb{R}^{5\times3}$、$W\in\mathbb{R}^{3\times3}$、$V\in\mathbb{R}^{3\times3}$、偏置 $b\in\mathbb{R}^{3}$（隐藏）、$c\in\mathbb{R}^{3}$（logits）。用 <code>torch.randn(..., requires_grad=True)</code> 或 <code>nn.Parameter</code>，保证后续能 backward。</li>
+    <li><b>(2) 计算 hiddens（2 分）：</b>初始化 $h_0=\mathbf{0}$ [batch, hidden]；对每个时间步 t：
+      $$h_t=\tanh(x_tU+h_{t-1}W+b)$$
+      把 $h_t$ 存进 <code>hiddens[:, t, :]</code>，最终形状 [batch, seq_len, hidden]。注意 $x_t$ 是 <code>inputs[:, t, :]</code>（形状 [batch,input]），$h_{t-1}W$ 用同形状矩阵乘，广播加 b。</li>
+    <li><b>(3) logits（1 分）：</b>取最后一个时间步 $h_T=$ <code>hiddens[:, -1, :]</code>（[8,3]），<code>logits = h_T @ V + c</code>（[8,3]）。</li>
+    <li><b>(4) 交叉熵 loss（1 分）：</b><code>loss = torch.nn.functional.cross_entropy(logits, random_labels)</code>；不要先手动 softmax（CE 内含 log-softmax）。</li>
+    <li><b>(5) 反向传播（2 分）：</b><code>loss.backward()</code>；检查 U/W/V/b/c 的 <code>.grad</code> 已生成。PyTorch 会自动沿展开的计算图/BPTT 求梯度。</li>
+    <li><b>(6) 手写 SGD 更新（2 分）：</b>η=0.1，在 <code>torch.no_grad()</code> 下对每个参数 <code>p -= eta * p.grad</code>，然后 <code>zero_grad()</code>（若后续还要训练）。必须手写更新，不能调用 optimizer。</li>
+  </ol>
+  <p><b>易错：</b>hiddens 循环写成 in-place 会破坏 autograd；忘记初始化 h、对 batch/seq 维广播错误、V 形状和 logits 最后一维不一致。</p>
+</div>
+
+<div class="week-block">
+  <h3>Notebook 1 — Part 1：Word2Vec 文本向量化（10 分）</h3>
+  <ol>
+    <li><b>Q1.1（2 分）：</b>下载预训练模型 <code>word2vect = api.load("glove-wiki-gigaword-100")</code>；<code>get_word_vector(word, model)</code>：try 返回 <code>model[word]</code>（100 维 numpy 向量）；except（词不在词表）返回 <code>np.zeros(100)</code>。注意异常处理与 dtype。</li>
+    <li><b>Q1.2（2 分）：</b><code>get_sentence_vector(sentence, important_score=None, model=None)</code>：
+      <ul>
+        <li>若 <code>important_score is None</code>，令 <code>important_score=[1]*len(sentence)</code>，softmax 后每个词权重=1/T，结果等价平均。</li>
+        <li>否则对重要度做 softmax：$w_i=\frac{e^{s_i}}{\sum_j e^{s_j}}$（数值稳定可减 max）。</li>
+        <li>取每个词的向量 $v_i$，加权和 $\sum_i w_i v_i$ 返回 100 维。</li>
+      </ul>
+      易错：softmax 应沿重要度向量一维做；空句/未登录词要处理；返回 shape (100,)。</li>
+    <li><b>Q1.3（2 分）：</b><code>X_train = np.array([get_sentence_vector(q, model=word2vect) for q in dm.train_str_questions])</code>，<code>X_valid</code> 同理；<code>y_train = dm.train_numeral_labels</code>、<code>y_valid = dm.valid_numeral_labels</code>。确认形状 [N,100]。</li>
+    <li><b>Q1.4（2 分）：</b><code>scaler = MinMaxScaler(feature_range=(-1,1))</code>；<code>X_train = scaler.fit_transform(X_train)</code>；<code>X_valid = scaler.transform(X_valid)</code>（只用训练集 fit，避免数据泄漏）。</li>
+    <li><b>Q1.5（2 分）：</b><code>LogisticRegression()</code> 拟合训练集，预测验证集；用 <code>accuracy_score</code>、<code>classification_report</code>、混淆矩阵等评估；报告结果并说明线性模型在分布式词向量上的表现。</li>
+  </ol>
+  <p>后面模板提供 <code>BaseTrainer</code>（train/eval 循环、<code>fit(num_epochs)</code>、<code>evaluate(loader)</code>），Part 2/3/4 都复用它，注意 loader 是 tensor 还是 dict（BERT 是 dict）。</p>
+</div>
+
+<div class="week-block">
+  <h3>Notebook 1 — Part 2：Text CNN（10 分）</h3>
+  <p>要求完成 <code>TextCNN</code>，三个属性 <code>embed_size</code>、<code>state_size</code>、<code>data_manager</code>。计算流程：</p>
+  <ol>
+    <li><b>Embedding：</b><code>e = self.embed(x)</code> 形状 [batch, seq_len, embed_size]；Conv1D 要求在通道维卷积，所以先 <code>e = e.permute(0,2,1)</code> 得 [batch, embed_size, seq_len]。</li>
+    <li><b>三个 Conv1D：</b>每个 <code>nn.Conv1d(in_channels=embed_size, out_channels=state_size, kernel_size=k)</code>，k=3、5、7，activation ReLU；输出 h1/h2/h3 形状 [batch, state_size, L_k]。若要保持长度可用 padding（如 k//2），模板没强制时按输出尺寸可不同但全局池化后一致。</li>
+    <li><b>GlobalMaxPool1D：</b>沿最后一维（序列维）取最大：<code>F.max_pool1d(h, h.size(-1)).squeeze(-1)</code> 或 <code>torch.max(h, dim=-1).values</code>，得 [batch, state_size] 三个 2D 张量。</li>
+    <li><b>拼接：</b><code>h = torch.cat([h1,h2,h3], dim=1)</code> 得 [batch, 3*state_size]。</li>
+    <li><b>分类层：</b>模板已给 <code>self.fc = nn.Linear(state_size*3, num_classes)</code>，返回 <code>self.fc(h)</code>（logits）。</li>
+    <li>用 <code>BaseTrainer</code>（Adam lr=0.001 + CE，训练 50 epochs）后在 test_loader 报 test loss/accuracy。<b>易错：</b>permute 轴搞反、忘记 squeeze 导致 Linear 维度错误、把 ReLU 放在池化后也可以但需说明。</li>
+  </ol>
+</div>
+
+<div class="week-block">
+  <h3>Notebook 2 — Part 3：RNN 系列（40 分）</h3>
+  <h4>3.1 RNNs with different cell types（16 分）</h4>
+  <p><b>Q3.1.1 BaseRNN（10 分）</b>：要求属性 <code>cell_type</code>∈{simple_rnn, gru, lstm}、<code>state_sizes</code>（如 [64,128] 表示两层隐藏层，大小分别 64、128）、<code>output_type</code>∈{last_state, mean, max}、<code>data_manager</code>、<code>build()</code> 与 <code>forward()</code>。</p>
+  <ul>
+    <li><b>get_layer（静态方法）：</b>输入 input_size、state_size。gru→<code>nn.GRU(input_size, state_size, batch_first=True)</code>；lstm→<code>nn.LSTM(...)</code>；否则 <code>nn.RNN(..., nonlinearity='tanh')</code>。注意 <code>batch_first=True</code> 因为输入 [B,T,E]。</li>
+    <li><b>build()：</b>先 <code>self.embed = nn.Embedding(vocab_size, embed_size)</code>；按 <code>state_sizes</code> 逐层建 cell，第一层输入 embed_size，之后输入上一层 state_size；可加 dropout；最后 <code>self.fc = nn.Linear(state_sizes[-1], num_classes)</code>。把这些层放进 <code>nn.ModuleList</code>，否则参数不注册。</li>
+    <li><b>forward：</b>x→embed；逐层跑 RNN，得到 <code>out</code> [B,T,H]（和隐藏状态；LSTM 有 (h,c) 要取 h）。最后一层输出 <code>out</code> 聚合：last_state 取 <code>out[:,-1,:]</code>；mean 取 <code>out.mean(dim=1)</code>；max 取 <code>out.max(dim=1).values</code>；再 <code>self.fc(pooled)</code> 得 logits。注意不同 cell 的返回值 tuple 结构不同。</li>
+    <li><b>Q3.1.2 simple_rnn（2 分）：</b>三种 output_type 各训练 30 epochs（<code>BaseRNN(cell_type='simple_rnn', embed_size=128, state_sizes=[64,128], output_type=..., data_manager=dm)</code> + CE + 优化器 + BaseTrainer），记录每种 output_type 的验证/测试表现并比较。</li>
+    <li><b>Q3.1.3 LSTM（2 分）</b>与<b>Q3.1.4 GRU（2 分）：</b>同样三种 output_type各训练 30 epochs，对比 simple_rnn/LSTM/GRU 的收敛与准确率，说明门控如何缓解梯度消失/长依赖。</li>
+  </ul>
+  <h4>3.2 预训练词向量初始化嵌入矩阵（12 分）</h4>
+  <ul>
+    <li><b>Q3.2.1 RNN 子类（8 分）：</b><code>run_mode</code>：scratch（从零训练）、init-only（用 Word2Vec 初始化但冻结不微调）、init-fine-tune（初始化并继续微调）。<code>embed_model='glove-wiki-gigaword-100'</code>，非 scratch 时 embed_size 从模型名最后一段取 100（模板已写 <code>int(self.embed_model.split("-")[-1])</code>）。<code>build_embedding_matrix()</code>：建 [vocab_size, embed_size] 矩阵，按 <code>word2idx</code> 把每个词映射到词表里的词向量，OOV 保留随机/零；缓存到 <code>embeddings/E.npy</code>（若已存在可加载，注意维度变化时重建）。<code>build()</code>：调用父类建层后，把 <code>nn.Embedding.from_pretrained(torch.tensor(E), freeze=(run_mode=='init-only'))</code> 放入 <code>self.embed</code>（或复制权重并根据模式设置 <code>requires_grad</code>）。</li>
+    <li><b>Q3.2.2（4 分）：</b>固定其它超参（cell_type、state_sizes、output_type、epochs、lr 等），只改变 run_mode 做三组实验；报告每组 train/val 曲线、测试准确率，并写最多 150 词评论：预训练词向量是否加速收敛/提高小数据泛化，冻结 vs 微调的利弊（过拟合、词表域差异、计算量）。</li>
+  </ul>
+  <h4>3.3 RNN + Attention（12 分）</h4>
+  <p>设最后一层隐藏状态序列 $h_1^L,\dots,h_T^L$，形状 [B,T,H]；注意力：</p>
+  $$s_i=\tanh(h_i^LU)V,\qquad a_i=\frac{e^{s_i}}{\sum_j e^{s_j}},\qquad c=\sum_i a_i h_i^L$$
+  <p>其中 $U\in\mathbb{R}^{H\times \text{output\_length}}$、$V\in\mathbb{R}^{\text{output\_length}\times1}$，$s$ 是每时间步的标量对齐分数。</p>
+  <ul>
+    <li><b>Q3.3.1 MyAttention（4 分）：</b><code>__init__(output_length=50)</code> 声明 <code>self.U = nn.Linear(state_size, output_length)</code>（或等价参数）与 <code>self.V = nn.Linear(output_length, 1)</code>；<code>forward(all_states, last_state)</code>：对 all_states 做 $H U$ → tanh → $V$ 得 [B,T,1]；<code>softmax(dim=1)</code> 得注意力权重 a [B,T,1]；用 <code>torch.bmm(a.transpose(1,2), all_states)</code> 或加权求和得 context [B,1,H]，按模板测试打印的形状返回 context_vector（若测试期望 [B,H] 可 squeeze 时间维，需对照 print 结果）。</li>
+    <li><b>Q3.3.2 AttentionRNN（6 分）：</b>继承 BaseRNN；<code>build()</code> 在父类基础上加 <code>self.attention = MyAttention(output_length=...)</code>；输出层输入维度是 <code>state_sizes[-1] + state_sizes[-1]</code>（context 向量 + 聚合后的 last/mean/max hidden 拼接，维度各 H）。<code>forward</code>：embed → RNN 得最后一层 all_states；用 output_type 聚合出 agg [B,H]；attention(all_states, last_state) 得 context；<code>h = torch.cat([agg, context], dim=1)</code>；经 fc 出 logits。</li>
+    <li><b>Q3.3.3（2 分）：</b>实例化 AttentionRNN 训练 30 epochs，与 3.1/3.2 的无 attention 模型比较准确率并解释 attention 让模型对关键时间步加权、提供可解释性。</li>
+  </ul>
+</div>
+
+<div class="week-block">
+  <h3>Notebook 3 — Part 4：Transformer（30 分）</h3>
+  <h4>Q4.1 TransformerClassifier（10 分）</h4>
+  <p>模板已提供 <code>MultiHeadAttention</code>（含 <code>split_heads</code>、<code>combine_heads</code>、<code>scaled_dot_product_attention</code>）、<code>PositionWiseFeedForward</code>、<code>PositionalEncoding</code>、<code>EncoderLayer</code>。要补 <code>TransformerClassifier</code> 的 <code>build()</code> 与 <code>forward()</code>：</p>
+  <ol>
+    <li><code>build()</code>：声明 token embedding <code>nn.Embedding(vocab_size, embed_dim)</code>、<code>PositionalEncoding(embed_dim, max_seq_len)</code>、<code>nn.ModuleList([EncoderLayer(embed_dim, num_heads, ff_dim, dropout_rate) for _ in range(num_layers)])</code>、<code>nn.Dropout(dropout_rate)</code>、最后 <code>nn.Linear(embed_dim, num_classes)</code>。</li>
+    <li><code>forward(x)</code>：x 是 token ids [B,T] → embedding 得 [B,T,E] → 加位置编码 → dropout → 逐层过 EncoderLayer（堆叠 num_layers 层，每层输出 [B,T,E]）→ 沿 seq_len 维求平均 <code>mean(dim=1)</code> → 线性层出 logits [B,C]。</li>
+    <li>模板用 <code>optimizer = Adam(lr=1e-4, betas=(0.9,0.98), eps=1e-9)</code>，训练 30 epochs；记录验证/测试准确率并解释为什么平均池化/位置编码/多头自注意力能建模长依赖。</li>
+  </ol>
+  <h4>Q4.2 Prefix prompt-tuning（10 分）</h4>
+  <p>基于 <code>bert-base-uncased</code>，模板已完成 tokenization、Dataset 与 <code>train_valid_test_split</code>（返回 train_loader/test_loader/valid_loader）。<code>PrefixTuningForClassification(model_name, prefix_length=None, data_manager=None)</code>：</p>
+  <ol>
+    <li>加载 BERT：<code>self.model = AutoModel.from_pretrained(model_name).to(device)</code>，<code>self.hidden_size = self.model.config.hidden_size</code>；<b>冻结 BERT 所有参数</b>：<code>for p in self.model.parameters(): p.requires_grad = False</code>。</li>
+    <li>建可训练前缀提示 <code>P</code>：形状 [<code>prefix_length</code>, hidden_size]（用 <code>nn.Parameter(torch.randn(...))</code> 初始化，可加初始化尺度）；<code>prefix_length=None</code> 时不使用 prefix，要代码兼容（不创建或 forward 跳过）。</li>
+    <li>分类头 <code>self.classifier = nn.Linear(hidden_size, num_classes)</code>。</li>
+    <li><code>forward(input_ids, attention_mask)</code>：把输入先过 BERT 的 embedding 层：<code>inputs_embeds = self.model.embeddings(input_ids)</code>（[B,T,H]）；如果有 prefix，把 P 扩展到 batch 维并与 inputs_embeds 在序列维拼接：<code>inputs_embeds = torch.cat([P.expand(B,-1,-1), inputs_embeds], dim=1)</code>；同时 attention mask 前面补 prefix 位置的全 1（长度 prefix + T），避免被 mask 掉。然后调用 <code>self.model(inputs_embeds=..., attention_mask=...)</code> 取 <code>last_hidden_state</code> / <code>pooler_output</code> 的语义表示（题目要求对所有 token embedding 取 mean），得 [B,H]；经 <code>self.classifier</code> 出 logits。</li>
+    <li>优化器只用 <code>classifier.parameters()</code> + <code>[prefix_embeddings]</code>（模板已写），lr=5e-5；prefix_length=None 时只训 classifier，lr=1e-4。<code>FineTunedBaseTrainer</code> 传 dict batch（input_ids/attention_mask/label）；训练 100 epochs 并耐心等待收敛。</li>
+    <li><b>易错：</b>忘记冻结 BERT 导致显存/过拟合；prefix 拼错维或 mask 长度不匹配；prefix 是 <code>nn.Parameter</code> 但忘记传进 optimizer；eval 时仍 dropout 未切换。</li>
+  </ol>
+  <h4>Q4.3 最佳模型报告（10 分）</h4>
+  <p>可继续调前面任意模型超参（optimizer、lr、state_sizes、epochs、embedding 等），按测试集准确率给分：$\ge0.97$ 得 10 分；$0.97-$0.92（含 0.92，不含 0.97）得 7 分；$0.92-$0.85（含 0.85，不含 0.92）得 4 分；$<0.85$ 得 0 分。报告必须写四件事：</p>
+  <ol>
+    <li>(i) 最佳模型是什么（结构/配置）；</li>
+    <li>(ii) 测试集准确率；</li>
+    <li>(iii) 超参数值（optimizer、lr、batch size、state_sizes、epochs、embedding 等）；</li>
+    <li>(iv) 最佳模型下载链接、加载模型并在测试集复现评估的代码。若只贴结果不给运行证据/加载代码会丢分。</li>
+  </ol>
+</div>
 
         <h2>课程理解</h2>
         

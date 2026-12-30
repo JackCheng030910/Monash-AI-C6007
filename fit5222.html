@@ -1032,6 +1032,108 @@ def should_replan(self, environment):
         <a class="button" href="index.html">← 返回目录</a>
     </section>
 
+<div class="section" id="step-by-step">
+  <h2>逐题逐步手册 — 从读题到提交</h2>
+  <div class="callout">
+    <b>用法：</b>每道题按“输入→数据结构→核心算法→边界测试→提交”五步检查。所有时间/分值/提交规则以 Unit Specification、Contest Server 规则和 Moodle 最新通知为准。
+  </div>
+
+  <h3>Assignment 1 — Flatland Challenge（150 分）</h3>
+  <div class="section-card">
+    <h3>Step 0：读平台与准备（所有小问共用）</h3>
+    <ol>
+      <li>账号绑定 Monash 邮箱的 GitHub；登录 <code>fit5222.contest.pathfinding.ai</code>，拉取自己的仓库；所有命令在仓库根目录用 <code>uv run</code>。</li>
+      <li>先跑 <code>test_single_instance.py</code> 看公开实例；确认 <code>question1.py / question2.py / question3.py</code> 函数签名、返回格式、时间步定义（每动作 1 步）和 <code>RailEnv</code> 结构。</li>
+      <li>时间计划：Part A 截止 8 月 19 日 23:55（Q1/Q2），Part B 9 月 11 日 23:55（Q3 + 视频）。Q1 40 个实例、2 小时、单 agent，按 SIC 计分，所以正确性和速度都要保。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>Q1（15 分）逐步：单智能体最短路径</h3>
+    <ol>
+      <li><b>定义状态：</b><code>(x, y, dir)</code>。同一格不同朝向 CAR 出可走出口不同，不能只用位置。</li>
+      <li><b>目标判定：</b>到达 <code>agent.target</code>；若初始就在 target，直接返回只含起点的路径，不要返回空导致执行异常。</li>
+      <li><b>转移：</b>对当前状态调用 <code>rail.get_transitions(x, y, dir)</code> 得 4 个方向可走标志；对每个可行方向 <code>nd</code>，用 <code>get_new_position((x,y), nd)</code> 得下一格，代价 1。方向按 0=N,1=E,2=S,3=W。</li>
+      <li><b>搜索：</b>BFS（单步代价全为 1，最优且简单）或 A*。A* 启发式取曼哈顿距离到 target（可加方向修正），必须满足 $h\le h^*$；用 <code>heapq</code>，<code>g</code> 记录已走步数，避免重复展开同状态。</li>
+      <li><b>重建路径：</b>保存 <code>parent[(x,y,d)]</code>，从目标回溯到起点再反转；输出格式按模板（位置列表/路径对象）。</li>
+      <li><b>测试：</b>公开实例全部跑；检查路径每步位置是否相邻且轨道连通、朝向是否合法、终点是否 target、无越界。若返回的路径不被接受，先打印 agent 初始状态与目标核对坐标系。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>Q2（25 分）逐步：基础调度（增量多智能体）</h3>
+    <ol>
+      <li><b>固定顺序：</b>按输入顺序逐个 agent 规划；维护 <code>reserved[t]</code>：已规划 agent 在时间 t 占用的位置集合；另维护 <code>occupied[t]</code> 用于边冲突检测（记录 t→t+1 的移动/原地占用）。</li>
+      <li><b>状态：</b><code>(x, y, dir, t)</code>。在扩展时允许两种后继：正常移动到相邻可达格；或按规则原地等待（target 已到达的 agent 通常可停在 target，按 spec 的 <code>status</code> 处理）。</li>
+      <li><b>冲突检查（进入新状态 t+1 前）：</b>
+        <ul>
+          <li>顶点冲突：<code>(nx,ny) in reserved[t+1]</code> → 剪枝。</li>
+          <li>边冲突：<code>(nx,ny)==reserved_pos[t] and (x,y)==reserved_pos[t+1]</code>（迎面交换）→ 剪枝。</li>
+          <li>同格已有 agent 占用/终点占用：按 spec 检查所有 agent 的路径（包括已到达但仍占位的）。</li>
+        </ul>
+      </li>
+      <li><b>启发式：</b>位置曼哈顿距离；注意时间维度可能因等待使 f 不严格单调，A* 仍用 <code>t+g</code> 记录最短到达时间；若失败可退化为时间扩展 BFS 或增大时间上限。</li>
+      <li><b>无解：</b>当前 agent 无可避免冲突时返回空列表（按 spec），不要返回冲突路径；保留前面 agent 的结果。</li>
+      <li><b>性能：</b>路径用 <code>dict[t]→(pos,d)</code> 或哈希集合存储；对已走过的原路径设置 <code>max_time</code>，超出后只需检查 target 占位；搜索设节点上限防超时。</li>
+      <li><b>测试：</b>逐对检查每对 agent 每时刻是否同格、是否交换位置；测试无法到达/被完全封堵的实例返回空；跑多公开实例看总时间。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>Q3（60 分）逐步：完整 MAPF + 故障重规划</h3>
+    <ol>
+      <li><b>读清 API：</b><code>get_path(agents, ...)</code> 返回所有 agent 路径；平台在发生故障时调用 <code>replan(current_timestep, existing_paths, new_malfunction_agents, failed_agents)</code>；用 <code>should_replan(env)</code> 比较 <code>environment.order_revision</code>（或按模板）判断是否重规划。</li>
+      <li><b>初始求解：</b>基线用优先级规划：按 deadline 紧/路径长/受限度高排序 → 对每个 agent 跑 Q2 时间扩展 A* → 失败则尝试换序或局部 CBS 分支。若仍失败，保留已成功 agent 的路径，不崩溃。</li>
+      <li><b>提高解质量：</b>用 LNS/局部重排减少总耗时或迟到；CBS 高层对每个冲突 <code>(agent i, agent j, t, pos/edge)</code> 分两支，低层在时空 A* 中把约束作为禁止状态/边；每个高层的节点维护约束集和各自路径，冲突消失即完整解。</li>
+      <li><b>故障处理：</b>故障期间 <code>malfunction_data</code> 使 agent 无法移动（每步 10% 概率、持续 5–15 步）。重规划起点是<b>当前真实状态</b>（position/direction/status/malfunction），不是初始位置；为受影响 agent 预留等待时间并重新搜索，其它已到达/正常 agent 保留当前及未来轨迹。</li>
+      <li><b>冲突检查：</b>任何新路径必须避开其它 agent 在 <code>current_timestep</code> 之后的实际占用（包括故障原地等待）；检查顶点、边、以及同终点同时占用；若无法重规划，至少保证返回合法（可原地等/继续原路径）不产生非法位置。</li>
+      <li><b>时间/内存管理：</b>单题有运行时限与内存上限；给每次 A* 设扩张上限、对长路径按时间字典存储；只对 deadline 关键路径做优化；调试时打印每个 agent 平均 wait/makespan 和 solved 数。</li>
+      <li><b>提交策略：</b>每次上传到 Contest Server 评测，取各题历史最佳；队列中只允许一个提交；先保证可运行通过，再调解得更高分。</li>
+    </ol>
+  </div>
+
+  <div class="section-card">
+    <h3>Q3 视频（50 分）逐步检查清单</h3>
+    <ol>
+      <li>时长 5:00 左右（&le;5:30），720p，文件名按 spec；本人全程露脸、用自己的声音；如需 AI 工具，最后一页列使用方式。</li>
+      <li>3–5 页结构：Motivation → Algorithm Design（状态含方向、时间扩展、顶点/边冲突、CBS 或优先级、replan）→ Results（solved/score/time 对比数字）→ Discussion（局限：实时性、故障随机性、优先级规划不完备、改进方向）。</li>
+      <li>必须能回答 interview：为什么不能只用 (x,y)？重规划为什么必须基于 current_timestep？如何保证无冲突？代码中最耗时的部分是什么？</li>
+    </ol>
+  </div>
+
+  <h3>Assignment 2 — Too Many Chefs（PDDL）逐 Level 步骤</h3>
+  <div class="section-card">
+    <h3>Level 1（10 分）— 会做饭</h3>
+    <ol>
+      <li>读 Kitchen Guide：地图格、设施、物品、动作前置/效果；<code>overcooked.pddl</code> 定义谓词与动作，<code>problem_generator.py</code> 把环境状态转成初始/目标 PDDL 事实。</li>
+      <li>用 <code>from_pddl</code> 解析 Fast Downward 计划为控制器动作；先手工跑通一个公开 Level 1 场景，确认动作名参数与仿真器一致。</li>
+      <li>目标：做出一道菜并送到交付点；注意手持物与地面物品状态、切菜/煮饭时间（cook_time、cooks_by_itself、cook_presses_left）。</li>
+      <li>测试：跑所有 Level 1 公开实例；检查约束：单动作 1 时间步、取放/切/煮前置满足、不把不可食用物品交付。</li>
+    </ol>
+    <h3>Level 2（15 分）— 我们会做饭</h3>
+    <ol>
+      <li>新增菜谱：sushi、fish-and-rice bowl、chicken and chips。为每道菜加中间状态/物品谓词与相应动作（切鱼/煮饭/炸鸡/装盘等）。</li>
+      <li><code>problem_generator.py</code> 从环境读取 recipe 与初始库存、工具位置，目标设为对应成品交付。注意食材/成品的持有关系与台面位置。</li>
+      <li>测试：每个公开实例都要连通；多道菜共享厨房资源时避免状态爆炸（精简无关谓词，保持可读）。</li>
+    </ol>
+    <h3>Level 3（20 分）— Overcooked!</h3>
+    <ol>
+      <li>新增机制：washing up（脏盘/清洗）、timed cooking（用 <code>cook_time</code>、烹饪进度与 <code>advance_cooking.py</code> 的 <code>cooking_output</code>）、order rules（订单/菜谱组合）、messy kitchens（凌乱厨房、垃圾/脏物品）。</li>
+      <li>PDDL 需要建模时间/进度或通过中间动作（如多次 press/serve）表达烹饪完成；确认 <code>cook_presses_left</code> 与 <code>cooks_by_itself</code> 语义。</li>
+      <li>控制器/规划器交互：每个 <code>get_actions</code> 限 200ms、环境最多 300 timesteps、2v2（两个受控 agent）。提前计算计划并按时返回动作；若规划超时返回安全等待/局部动作。</li>
+      <li>测试：隐藏实例 30s/200、60s/500、90s/1000 timesteps 对应 L1/L2/L3；本地测多实例看是否超时、计划是否仍可执行。每 Level 分数 = 得分 ÷ 可得 × 该 Level 分值。</li>
+    </ol>
+    <h3>Level 4（+5 bonus，Iron Chefs）— 开放控制器</h3>
+    <ol>
+      <li>提交 <code>controllers/open/submission/controller.py</code>；Level 1–3 提交 <code>controllers/pddl/submission/</code> 三个文件（<code>overcooked.pddl</code>、<code>problem_generator.py</code>、<code>from_pddl.py</code>）。</li>
+      <li>环境/观测解析 → 世界状态建模 → 任务分配（两个 agent 分工）→ 规划或规则型控制器 → 动作执行；可用 Fast Downward 26.2（<code>lama-first</code>，1GB 内存）或自己实现搜索。</li>
+      <li>每 24h &le;25 次提交，L1–3 与 L4 各一个排队；取各 Level 最好成绩。</li>
+    </ol>
+    <h3>Presentation &amp; Q&amp;A（50 分）</h3>
+    <p>展示窗口 11 月 2 日 13:00 – 18 日 17:00；Spec 截止 11 月 2 日 09:00 AEDT（Week 14）。评分：Domain Model 4、Deliberation 5、Discussion 5、Delivery 4、Q&amp;A 32。准备：画 PDDL 谓词/动作图，讲清状态抽象与时间建模、规划时如何满足 200ms、失败案例与改进；Q&amp;A 占 32 分，务必每个设计决策都能自己解释。</p>
+  </div>
+</div>
+
     <footer>
         Monash AI 课程指南 · FIT5222
     </footer>
